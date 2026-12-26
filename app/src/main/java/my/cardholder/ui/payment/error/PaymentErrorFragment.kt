@@ -1,33 +1,17 @@
 package my.cardholder.ui.payment.error
 
+import androidx.compose.runtime.Composable
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.FragmentPaymentErrorBinding
-import my.cardholder.ui.base.BaseFragment
-import my.cardholder.util.ext.collectWhenStarted
-import my.cardholder.util.ext.textToString
-import my.cardholder.util.ext.updateVerticalPaddingAfterApplyingWindowInsets
-import kotlin.getValue
+import my.cardholder.ui.base.BaseComposeFragment
 
 @AndroidEntryPoint
-class PaymentErrorFragment : BaseFragment<FragmentPaymentErrorBinding>(
-    FragmentPaymentErrorBinding::inflate
-) {
+class PaymentErrorFragment : BaseComposeFragment() {
 
     override val viewModel: PaymentErrorViewModel by viewModels()
 
-    override fun initViews() {
-        with(binding) {
-            root.updateVerticalPaddingAfterApplyingWindowInsets()
-            paymentErrorFab.setOnClickListener {
-                viewModel.onPaymentErrorFabClicked()
-            }
-        }
-    }
-
-    override fun collectData() {
-        collectWhenStarted(viewModel.state) { state ->
-            binding.paymentErrorMessageText.text = textToString(state.errorMessageText)
-        }
+    @Composable
+    override fun Screen() {
+        PaymentErrorScreen(viewModel = viewModel, snackbarHostState = snackbarHostState)
     }
 }
