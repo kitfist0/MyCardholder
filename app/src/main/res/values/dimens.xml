@@ -50,10 +50,6 @@
     <dimen name="widget_card_logo_corner_radius">8dp</dimen>
     <!--endregion-->
 
-    <!--region CategoryItem-->
-    <dimen name="category_item_content_padding">16dp</dimen>
-    <!--endregion-->
-
     <!--region MaterialButton-->
     <dimen name="material_button_default_corner_radius">8dp</dimen>
     <!--endregion-->
