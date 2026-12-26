@@ -333,8 +333,7 @@
     <fragment
         android:id="@+id/cloud_login_fragment"
         android:name="my.cardholder.ui.cloud.login.CloudLoginFragment"
-        android:label="Login"
-        tools:layout="@layout/fragment_cloud_login" />
+        android:label="Login" />
 
     <fragment
         android:id="@+id/cloud_logout_fragment"

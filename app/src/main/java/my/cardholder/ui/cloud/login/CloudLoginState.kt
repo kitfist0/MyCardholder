@@ -8,7 +8,8 @@ data class CloudProviderState(
     val isAvailable: Boolean,
 )
 
-sealed class CloudLoginState {
-    data class Selection(val cloudProviderStates: List<CloudProviderState>) : CloudLoginState()
-    data object Loading : CloudLoginState()
-}
+/** The providers stay shown while loading, as they were chosen before */
+data class CloudLoginState(
+    val cloudProviderStates: List<CloudProviderState> = emptyList(),
+    val isLoading: Boolean = true,
+)

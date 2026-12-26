@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.cloud.CloudSignInAssistant
@@ -39,7 +40,7 @@ class CloudLoginViewModel @Inject constructor(
     private val loginIntentChannel = Channel<Intent>()
     val loginIntents = loginIntentChannel.receiveAsFlow()
 
-    private val _state = MutableStateFlow<CloudLoginState>(CloudLoginState.Loading)
+    private val _state = MutableStateFlow(CloudLoginState())
     val state = _state.asStateFlow()
 
     init {
@@ -82,7 +83,7 @@ class CloudLoginViewModel @Inject constructor(
     }
 
     fun onLoginFabClicked() {
-        _state.value = CloudLoginState.Loading
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             delay(LOGIN_DELAY_MILLIS)
             when (settingsRepository.cloudProvider.first()) {
@@ -95,8 +96,9 @@ class CloudLoginViewModel @Inject constructor(
         }
     }
 
-    private fun getSelectionStateFor(selectedProvider: CloudProvider): CloudLoginState.Selection {
-        return CloudLoginState.Selection(
+    private fun getSelectionStateFor(selectedProvider: CloudProvider): CloudLoginState {
+        return CloudLoginState(
+            isLoading = false,
             cloudProviderStates = CloudProvider.entries.map {
                 CloudProviderState(
                     cloudProvider = it,
