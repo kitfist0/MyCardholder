@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.AnnotatedString
 import my.cardholder.R
 
 /** Content of a bottom sheet, the same paddings as in the XML bottom sheets */
@@ -38,6 +39,15 @@ fun BottomSheetColumn(content: @Composable ColumnScope.() -> Unit) {
 @Composable
 fun BottomSheetTitle(
     text: String,
+    @DrawableRes iconRes: Int? = null,
+) {
+    BottomSheetTitle(text = AnnotatedString(text), iconRes = iconRes)
+}
+
+/** @param iconRes an untinted image shown before the text, e.g. a logo */
+@Composable
+fun BottomSheetTitle(
+    text: AnnotatedString,
     @DrawableRes iconRes: Int? = null,
 ) {
     Row(

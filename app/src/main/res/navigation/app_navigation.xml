@@ -352,8 +352,7 @@
     <dialog
         android:id="@+id/cloud_logout_confirmation_dialog"
         android:name="my.cardholder.ui.cloud.logout.confirmation.LogoutConfirmationDialog"
-        android:label="LogoutConfirmation"
-        tools:layout="@layout/dialog_logout_confirmation">
+        android:label="LogoutConfirmation">
         <argument
             android:name="account_name"
             app:argType="string" />
