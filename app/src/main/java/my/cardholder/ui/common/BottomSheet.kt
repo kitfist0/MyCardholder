@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
 import my.cardholder.R
 
 /** Content of a bottom sheet, the same paddings as in the XML bottom sheets */
@@ -93,9 +94,12 @@ fun BottomSheetButton(
             tint = iconTint,
         )
         Spacer(Modifier.width(dimensionResource(R.dimen.bottom_sheet_button_drawable_padding)))
+        // One line, as the button has the fixed height of the XML bottom sheet buttons
         Text(
             text = text,
             color = textColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyLarge,
         )
     }

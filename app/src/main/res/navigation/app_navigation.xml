@@ -377,8 +377,7 @@
     <dialog
         android:id="@+id/coffee_dialog"
         android:name="my.cardholder.ui.coffee.CoffeeDialog"
-        android:label="@string/coffee_dialog_label"
-        tools:layout="@layout/dialog_coffee" />
+        android:label="@string/coffee_dialog_label" />
 
     <dialog
         android:id="@+id/card_backup_dialog"
