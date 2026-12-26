@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.firebase.crashlytics)
     alias(libs.plugins.gms)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.safeargs.kotlin)
     alias(libs.plugins.secrets.gradle)
@@ -18,7 +19,7 @@ secrets {
 }
 
 android {
-    compileSdkVersion 37
+    compileSdkVersion "android-37.1"
 
     namespace 'my.cardholder'
 
@@ -106,6 +107,7 @@ android {
 
     buildFeatures {
         buildConfig = true
+        compose = true
         viewBinding = true
     }
 
@@ -165,6 +167,15 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.splashscreen)
     implementation(libs.androidx.work.runtime)
+
+    // Compose
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    debugImplementation(libs.androidx.compose.ui.tooling)
 
     // Billing
     googleplayImplementation(libs.googleplay.billingclient)
