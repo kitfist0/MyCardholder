@@ -70,13 +70,4 @@
     <dimen name="settings_item_text_horizontal_padding">16dp</dimen>
     <!--endregion-->
 
-    <!--region SpecItem-->
-    <dimen name="spec_item_content_padding">16dp</dimen>
-    <dimen name="spec_item_corner_radius">16dp</dimen>
-    <dimen name="spec_item_image_width">112dp</dimen>
-    <dimen name="spec_item_image_height">56dp</dimen>
-    <dimen name="spec_item_image_padding">6dp</dimen>
-    <dimen name="spec_header_padding_top">16dp</dimen>
-    <dimen name="spec_header_padding_bottom">8dp</dimen>
-    <!--endregion-->
 </resources>

@@ -10,7 +10,7 @@ import my.cardholder.util.ext.textToString
 
 abstract class BaseFragment<out VB : ViewBinding>(
     private val inflate: Inflate<VB>,
-) : Fragment() {
+) : Fragment(), SnackbarOwner {
 
     abstract val viewModel: BaseViewModel
 
@@ -46,12 +46,12 @@ abstract class BaseFragment<out VB : ViewBinding>(
         collectAndHandleBaseEvents(viewModel)
     }
 
-    fun showSnack(text: Text) {
+    override fun showSnack(text: Text) {
         snackbar = Snackbar.make(requireView(), textToString(text), Snackbar.LENGTH_LONG)
         snackbar?.show()
     }
 
-    fun showOkSnack(text: Text, actionCode: Int) {
+    override fun showOkSnack(text: Text, actionCode: Int) {
         snackbar = Snackbar.make(requireView(), textToString(text), Snackbar.LENGTH_INDEFINITE)
         snackbar?.apply {
             setAction(android.R.string.ok) {

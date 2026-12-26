@@ -26,11 +26,11 @@ fun Fragment.collectAndHandleBaseEvents(baseViewModel: BaseViewModel) {
                 findNavController().navigateUp()
 
             is BaseEvent.SnackMessage ->
-                (this as? BaseFragment<*>)?.showSnack(event.text)
+                (this as? SnackbarOwner)?.showSnack(event.text)
                     ?: throw RuntimeException("Snackbar should only be shown in fragments!")
 
             is BaseEvent.ShowOkSnack ->
-                (this as? BaseFragment<*>)?.showOkSnack(event.text, event.actionCode)
+                (this as? SnackbarOwner)?.showOkSnack(event.text, event.actionCode)
                     ?: throw RuntimeException("Snackbar should only be shown in fragments!")
 
             is BaseEvent.StartActivity ->
