@@ -6,14 +6,12 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import my.cardholder.R
 import my.cardholder.cloud.CloudSignInAssistant
 import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.CloudProvider
 import my.cardholder.di.Google
 import my.cardholder.di.Yandex
 import my.cardholder.ui.base.BaseViewModel
-import my.cardholder.util.Text
 import javax.inject.Inject
 
 @HiltViewModel
@@ -45,11 +43,7 @@ class CloudLogoutViewModel @Inject constructor(
     private fun setDefaultState(cloudProvider: CloudProvider, accountName: String) {
         _state.value = CloudLogoutState.Default(
             selectedCloudProvider = cloudProvider,
-            accountNameText = Text.Simple(accountName),
-            confirmationDialogText = Text.ResourceAndParams(
-                R.string.cloud_logout_confirmation_title_text,
-                listOf(accountName)
-            ),
+            accountName = accountName,
         )
     }
 

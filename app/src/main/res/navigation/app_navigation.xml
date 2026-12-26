@@ -338,8 +338,7 @@
     <fragment
         android:id="@+id/cloud_logout_fragment"
         android:name="my.cardholder.ui.cloud.logout.CloudLogoutFragment"
-        android:label="Logout"
-        tools:layout="@layout/fragment_cloud_logout">
+        android:label="Logout">
         <action
             android:id="@+id/from_cloud_logout_to_logout_confirmation"
             app:destination="@id/cloud_logout_confirmation_dialog" />
