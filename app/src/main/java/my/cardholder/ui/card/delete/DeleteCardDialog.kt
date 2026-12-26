@@ -1,29 +1,17 @@
 package my.cardholder.ui.card.delete
 
+import androidx.compose.runtime.Composable
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.DialogDeleteCardBinding
-import my.cardholder.ui.base.BaseDialogFragment
-import my.cardholder.ui.card.delete.DeleteCardState.Companion.getTitleText
-import my.cardholder.util.ext.collectWhenStarted
-import my.cardholder.util.ext.textToString
+import my.cardholder.ui.base.BaseComposeDialogFragment
 
 @AndroidEntryPoint
-class DeleteCardDialog : BaseDialogFragment<DialogDeleteCardBinding>(
-    DialogDeleteCardBinding::inflate
-) {
+class DeleteCardDialog : BaseComposeDialogFragment() {
 
     override val viewModel: DeleteCardViewModel by viewModels()
 
-    override fun initViews() {
-        binding.deleteCardConfirmationButton.setOnClickListener {
-            viewModel.onDeleteConfirmationButtonClicked()
-        }
-    }
-
-    override fun collectData() {
-        collectWhenStarted(viewModel.state) { state ->
-            binding.deleteCardTitleText.text = textToString(state.getTitleText())
-        }
+    @Composable
+    override fun Sheet() {
+        DeleteCardSheet(viewModel = viewModel)
     }
 }

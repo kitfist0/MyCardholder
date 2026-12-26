@@ -263,8 +263,7 @@
     <dialog
         android:id="@+id/delete_card_dialog"
         android:name="my.cardholder.ui.card.delete.DeleteCardDialog"
-        android:label="@string/delete_card_dialog_label"
-        tools:layout="@layout/dialog_delete_card">
+        android:label="@string/delete_card_dialog_label">
         <argument
             android:name="card_id"
             app:argType="long" />
