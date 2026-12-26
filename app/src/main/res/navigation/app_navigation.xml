@@ -275,8 +275,7 @@
     <fragment
         android:id="@+id/payment_details_fragment"
         android:name="my.cardholder.ui.payment.details.PaymentDetailsFragment"
-        android:label="PaymentDetails"
-        tools:layout="@layout/fragment_payment_details" />
+        android:label="PaymentDetails" />
 
     <fragment
         android:id="@+id/payment_error_fragment"
