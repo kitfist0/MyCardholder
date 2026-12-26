@@ -35,7 +35,8 @@ private fun DeleteCardContent(
             text = stringResource(R.string.delete_card_dialog_button_text),
             iconRes = R.drawable.ic_delete,
             onClick = onDeleteConfirmationButtonClick,
-            color = MaterialTheme.colorScheme.error,
+            textColor = MaterialTheme.colorScheme.error,
+            iconTint = MaterialTheme.colorScheme.error,
         )
     }
 }

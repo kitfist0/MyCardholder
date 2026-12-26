@@ -1,38 +1,17 @@
 package my.cardholder.ui.info
 
+import androidx.compose.runtime.Composable
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.DialogInfoBinding
-import my.cardholder.ui.base.BaseDialogFragment
-import my.cardholder.util.ext.collectWhenStarted
+import my.cardholder.ui.base.BaseComposeDialogFragment
 
 @AndroidEntryPoint
-class InfoDialog : BaseDialogFragment<DialogInfoBinding>(
-    DialogInfoBinding::inflate
-) {
+class InfoDialog : BaseComposeDialogFragment() {
 
     override val viewModel: InfoViewModel by viewModels()
 
-    override fun initViews() {
-        with(binding) {
-            infoSupportedFormatsButton.setOnClickListener {
-                viewModel.onSupportedFormatsButtonClicked()
-            }
-            infoPolicyButton.setOnClickListener {
-                viewModel.onPrivacyPolicyButtonClicked()
-            }
-            infoSourceCodeButton.setOnClickListener {
-                viewModel.onSourceCodeButtonClicked()
-            }
-            infoCopyrightButton.setOnClickListener {
-                viewModel.onCopyrightButtonClicked()
-            }
-        }
-    }
-
-    override fun collectData() {
-        collectWhenStarted(viewModel.dialogTitle) { title ->
-            binding.infoDevTitleText.text = title
-        }
+    @Composable
+    override fun Sheet() {
+        InfoSheet(viewModel = viewModel)
     }
 }

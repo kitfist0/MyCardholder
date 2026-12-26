@@ -35,7 +35,8 @@ private fun DeleteCategoryContent(
             text = stringResource(R.string.delete_category_dialog_button_text),
             iconRes = R.drawable.ic_delete,
             onClick = onDeleteConfirmationButtonClick,
-            color = MaterialTheme.colorScheme.error,
+            textColor = MaterialTheme.colorScheme.error,
+            iconTint = MaterialTheme.colorScheme.error,
         )
     }
 }

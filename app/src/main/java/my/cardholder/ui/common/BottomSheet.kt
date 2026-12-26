@@ -1,6 +1,7 @@
 package my.cardholder.ui.common
 
 import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,15 +34,30 @@ fun BottomSheetColumn(content: @Composable ColumnScope.() -> Unit) {
     )
 }
 
+/** @param iconRes an untinted image shown before the text, e.g. a logo */
 @Composable
-fun BottomSheetTitle(text: String) {
-    Text(
-        text = text,
+fun BottomSheetTitle(
+    text: String,
+    @DrawableRes iconRes: Int? = null,
+) {
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .padding(dimensionResource(R.dimen.bottom_sheet_view_padding)),
-        style = MaterialTheme.typography.titleSmall,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (iconRes != null) {
+            Image(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(dimensionResource(R.dimen.bottom_sheet_button_drawable_padding)))
+        }
+        Text(
+            text = text,
+            style = MaterialTheme.typography.titleSmall,
+        )
+    }
 }
 
 @Composable
@@ -49,7 +65,9 @@ fun BottomSheetButton(
     text: String,
     @DrawableRes iconRes: Int,
     onClick: () -> Unit,
-    color: Color = LocalContentColor.current,
+    textColor: Color = LocalContentColor.current,
+    // As colorControlNormal of the XML bottom sheets
+    iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
 ) {
     Row(
         modifier = Modifier
@@ -62,12 +80,12 @@ fun BottomSheetButton(
         Icon(
             painter = painterResource(iconRes),
             contentDescription = null,
-            tint = color,
+            tint = iconTint,
         )
         Spacer(Modifier.width(dimensionResource(R.dimen.bottom_sheet_button_drawable_padding)))
         Text(
             text = text,
-            color = color,
+            color = textColor,
             style = MaterialTheme.typography.bodyLarge,
         )
     }
