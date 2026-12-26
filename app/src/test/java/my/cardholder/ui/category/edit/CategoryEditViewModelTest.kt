@@ -98,6 +98,66 @@ class CategoryEditViewModelTest {
         coVerify { categoryRepository.upsertCategoryIfCategoryNameIsNew(CATEGORY_ID, "Groceries") }
     }
 
+    @Test
+    fun `state of existing category contains its name and allows deleting it`() = runTest {
+        val viewModel = createViewModel(CATEGORY_ID)
+
+        viewModel.state.test {
+            assertEquals(
+                CategoryEditState.Success(
+                    titleRes = R.string.category_edit_category_toolbar_title,
+                    isNewCategory = false,
+                    categoryName = "Shops",
+                ),
+                awaitItem()
+            )
+        }
+    }
+
+    @Test
+    fun `state of new category has empty name`() = runTest {
+        val viewModel = createViewModel(Category.NEW_CATEGORY_ID)
+
+        viewModel.state.test {
+            assertEquals(
+                CategoryEditState.Success(
+                    titleRes = R.string.category_edit_new_category_toolbar_title,
+                    isNewCategory = true,
+                    categoryName = "",
+                ),
+                awaitItem()
+            )
+        }
+    }
+
+    @Test
+    fun `saving empty name shows error and stays on screen`() = runTest {
+        val viewModel = createViewModel(CATEGORY_ID)
+
+        viewModel.baseEvents.test {
+            viewModel.onCategoryNameChanged("   ")
+            viewModel.onOkFabClicked()
+
+            assertEquals(BaseEvent.SnackMessage(Text.Resource(R.string.category_edit_name_is_empty_error_message)), awaitItem())
+            expectNoEvents()
+        }
+        coVerify(exactly = 0) { categoryRepository.upsertCategoryIfCategoryNameIsNew(any(), any()) }
+    }
+
+    @Test
+    fun `clicking delete button navigates to delete category dialog`() = runTest {
+        val viewModel = createViewModel(CATEGORY_ID)
+
+        viewModel.baseEvents.test {
+            viewModel.onDeleteButtonClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CategoryEditFragmentDirections.fromCategoryEditToDeleteCategory(CATEGORY_ID)),
+                awaitItem()
+            )
+        }
+    }
+
     private fun createViewModel(categoryId: Long) = CategoryEditViewModel(
         SavedStateHandle(mapOf("category_id" to categoryId)),
         categoryRepository,

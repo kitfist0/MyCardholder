@@ -13,7 +13,6 @@ import android.graphics.drawable.ShapeDrawable
 import android.graphics.drawable.shapes.RoundRectShape
 import android.view.MotionEvent
 import android.view.View
-import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
@@ -217,16 +216,6 @@ fun ImageView.loadLogoImage(
         }
 }
 
-fun EditText.onImeActionDone(callback: () -> Unit) {
-    setOnEditorActionListener { _, actionId, _ ->
-        if (actionId == EditorInfo.IME_ACTION_DONE) {
-            callback.invoke()
-            return@setOnEditorActionListener true
-        }
-        false
-    }
-}
-
 fun EditText.isClickOnDrawableEnd(event: MotionEvent): Boolean {
     val drawableEnd = this.compoundDrawablesRelative[2]
 
@@ -282,17 +271,4 @@ fun TextInputLayout.showSoftInput() {
     requestFocus()
     (context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)
         ?.showSoftInput(editText, InputMethodManager.SHOW_IMPLICIT)
-}
-
-fun View.hideSoftInputAndDo(action: () -> Unit) {
-    val imm = context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
-    val isImeVisible = ViewCompat.getRootWindowInsets(this)
-        ?.isVisible(WindowInsetsCompat.Type.ime()) == true
-    if (isImeVisible) {
-        clearFocus()
-        imm?.hideSoftInputFromWindow(windowToken, 0)
-        postDelayed({ action.invoke() }, 180L)
-    } else {
-        action.invoke()
-    }
 }

@@ -14,7 +14,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class CategoryEditViewModel @Inject constructor(
-   savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val categoryRepository: CategoryRepository,
 ) : BaseViewModel() {
 
@@ -40,12 +40,8 @@ class CategoryEditViewModel @Inject constructor(
         }
     }
 
-    fun onMenuItemClicked(itemId: Int): Boolean {
-        if (itemId == R.id.category_delete_menu_item) {
-            navigate(CategoryEditFragmentDirections.fromCategoryEditToDeleteCategory(categoryId))
-            return true
-        }
-        return false
+    fun onDeleteButtonClicked() {
+        navigate(CategoryEditFragmentDirections.fromCategoryEditToDeleteCategory(categoryId))
     }
 
     fun onCategoryNameChanged(categoryName: String?) {
