@@ -5,6 +5,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import my.cardholder.BuildConfig
 import my.cardholder.data.model.PaymentOption
@@ -16,31 +17,22 @@ import kotlin.time.Duration.Companion.seconds
 @HiltViewModel
 class PaymentOptionsViewModel @Inject constructor() : BaseViewModel() {
 
-    private val _state = MutableStateFlow<PaymentOptionsState>(PaymentOptionsState.Loading)
+    private val _state = MutableStateFlow(PaymentOptionsState())
     val state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
             // Simulate loading payment options
             delay(1.seconds)
-            onPaymentOptionClicked(PaymentOption.MONTHLY)
+            _state.value = PaymentOptionsState(
+                paymentOptionStates = buildPaymentOptionStates(selectedOption = PaymentOption.MONTHLY),
+                isLoading = false,
+            )
         }
     }
 
     fun onPaymentOptionClicked(paymentOption: PaymentOption) {
-        _state.value = PaymentOptionsState.Selection(
-            PaymentOption.entries.map {
-                PaymentOptionState(
-                    paymentOption = it,
-                    costOfPayment = when (it) {
-                        PaymentOption.ANNUAL -> "$15"
-                        PaymentOption.MONTHLY -> "$2"
-                        PaymentOption.LIFETIME -> "$49"
-                    },
-                    isSelected = it == paymentOption,
-                )
-            }
-        )
+        _state.update { it.copy(paymentOptionStates = buildPaymentOptionStates(selectedOption = paymentOption)) }
     }
 
     fun onPolicyButtonClicked() {
@@ -48,17 +40,30 @@ class PaymentOptionsViewModel @Inject constructor() : BaseViewModel() {
     }
 
     fun onSubscribeFabClicked() {
-        val prevState = _state.value
-        _state.value = PaymentOptionsState.Loading
+        _state.update { it.copy(isLoading = true) }
         viewModelScope.launch {
             delay(1.seconds)
-            _state.value = prevState
+            _state.update { it.copy(isLoading = false) }
             navigate(
                 if (Random.nextBoolean()) {
                     PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentError("Unknown error text")
                 } else {
                     PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentDetails()
                 }
+            )
+        }
+    }
+
+    private fun buildPaymentOptionStates(selectedOption: PaymentOption): List<PaymentOptionState> {
+        return PaymentOption.entries.map {
+            PaymentOptionState(
+                paymentOption = it,
+                costOfPayment = when (it) {
+                    PaymentOption.ANNUAL -> "$15"
+                    PaymentOption.MONTHLY -> "$2"
+                    PaymentOption.LIFETIME -> "$49"
+                },
+                isSelected = it == selectedOption,
             )
         }
     }

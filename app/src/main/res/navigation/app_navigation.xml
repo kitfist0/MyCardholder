@@ -289,8 +289,7 @@
     <fragment
         android:id="@+id/payment_options_fragment"
         android:name="my.cardholder.ui.payment.options.PaymentOptionsFragment"
-        android:label="PaymentOptions"
-        tools:layout="@layout/fragment_payment_options">
+        android:label="PaymentOptions">
         <action
             android:id="@+id/from_payment_options_to_payment_details"
             app:destination="@id/payment_details_fragment" />

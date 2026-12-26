@@ -8,7 +8,8 @@ data class PaymentOptionState(
     val isSelected: Boolean,
 )
 
-sealed class PaymentOptionsState {
-    data class Selection(val paymentOptionStates: List<PaymentOptionState>) : PaymentOptionsState()
-    data object Loading : PaymentOptionsState()
-}
+/** The options stay shown while loading, as they were chosen before */
+data class PaymentOptionsState(
+    val paymentOptionStates: List<PaymentOptionState> = emptyList(),
+    val isLoading: Boolean = true,
+)
