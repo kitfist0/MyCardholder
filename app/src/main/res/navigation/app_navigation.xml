@@ -249,8 +249,7 @@
     <dialog
         android:id="@+id/delete_category_dialog"
         android:name="my.cardholder.ui.category.delete.DeleteCategoryDialog"
-        android:label="@string/delete_category_dialog_label"
-        tools:layout="@layout/dialog_delete_category">
+        android:label="@string/delete_category_dialog_label">
         <argument
             android:name="category_id"
             app:argType="long" />

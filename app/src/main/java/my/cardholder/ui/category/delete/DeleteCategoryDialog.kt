@@ -1,29 +1,17 @@
 package my.cardholder.ui.category.delete
 
+import androidx.compose.runtime.Composable
 import androidx.fragment.app.viewModels
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.DialogDeleteCategoryBinding
-import my.cardholder.ui.base.BaseDialogFragment
-import my.cardholder.ui.category.delete.DeleteCategoryState.Companion.getTitleText
-import my.cardholder.util.ext.collectWhenStarted
-import my.cardholder.util.ext.textToString
+import my.cardholder.ui.base.BaseComposeDialogFragment
 
 @AndroidEntryPoint
-class DeleteCategoryDialog : BaseDialogFragment<DialogDeleteCategoryBinding>(
-    DialogDeleteCategoryBinding::inflate
-) {
+class DeleteCategoryDialog : BaseComposeDialogFragment() {
 
     override val viewModel: DeleteCategoryViewModel by viewModels()
 
-    override fun initViews() {
-        binding.deleteCategoryConfirmationButton.setOnClickListener {
-            viewModel.onDeleteConfirmationButtonClicked()
-        }
-    }
-
-    override fun collectData() {
-        collectWhenStarted(viewModel.state) { state ->
-            binding.deleteCategoryTitleText.text = textToString(state.getTitleText())
-        }
+    @Composable
+    override fun Sheet() {
+        DeleteCategorySheet(viewModel = viewModel)
     }
 }
