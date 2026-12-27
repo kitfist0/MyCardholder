@@ -302,8 +302,7 @@
     <fragment
         android:id="@+id/settings_fragment"
         android:name="my.cardholder.ui.settings.SettingsFragment"
-        android:label="@string/settings_label"
-        tools:layout="@layout/fragment_settings">
+        android:label="@string/settings_label">
         <action
             android:id="@+id/from_settings_to_cloud_login"
             app:destination="@id/cloud_login_fragment" />

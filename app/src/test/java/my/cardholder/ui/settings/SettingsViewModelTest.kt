@@ -15,6 +15,7 @@ import my.cardholder.theme.DynamicColorsManager
 import my.cardholder.ui.base.BaseEvent
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -107,7 +108,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
 
         viewModel.baseEvents.test {
-            viewModel.onItemWithoutOptionsClicked(SettingId.CATEGORIES)
+            viewModel.onItemClicked(SettingId.CATEGORIES)
             val event = awaitItem()
             assertTrue(event is BaseEvent.Navigate)
         }
@@ -118,7 +119,7 @@ class SettingsViewModelTest {
         val viewModel = createViewModel()
 
         viewModel.baseEvents.test {
-            viewModel.onItemWithoutOptionsClicked(SettingId.SUPPORT)
+            viewModel.onItemClicked(SettingId.SUPPORT)
             assertEquals(BaseEvent.Navigate(SettingsFragmentDirections.fromSettingsToPaymentOptions()), awaitItem())
         }
     }
@@ -184,4 +185,68 @@ class SettingsViewModelTest {
         .options.map { it.id to it.selected }
 
     private fun createViewModel() = SettingsViewModel(settingsRepository, dynamicColorsManager)
+
+    @Test
+    fun `no item is expanded at first`() = runTest {
+        val viewModel = createViewModel()
+
+        assertNull(viewModel.state.value.expandedItemId)
+    }
+
+    @Test
+    fun `clicking item with options expands it and clicking again collapses it`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onItemClicked(SettingId.THEME)
+        assertEquals(SettingId.THEME, viewModel.state.value.expandedItemId)
+
+        viewModel.onItemClicked(SettingId.THEME)
+        assertNull(viewModel.state.value.expandedItemId)
+    }
+
+    @Test
+    fun `expanding another item collapses the previous one`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.onItemClicked(SettingId.THEME)
+        viewModel.onItemClicked(SettingId.COLUMNS)
+
+        assertEquals(SettingId.COLUMNS, viewModel.state.value.expandedItemId)
+    }
+
+    @Test
+    fun `selecting option collapses its item`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onItemClicked(SettingId.THEME)
+
+        viewModel.onItemOptionClicked(SettingId.THEME, AppTheme.DARK.name)
+
+        assertNull(viewModel.state.value.expandedItemId)
+    }
+
+    @Test
+    fun `opening item without options collapses expanded item`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onItemClicked(SettingId.THEME)
+
+        viewModel.baseEvents.test {
+            viewModel.onItemClicked(SettingId.ABOUT)
+
+            assertEquals(BaseEvent.Navigate(SettingsFragmentDirections.fromSettingsToInfo()), awaitItem())
+            assertNull(viewModel.state.value.expandedItemId)
+        }
+    }
+
+    @Test
+    fun `header click collapses expanded item`() = runTest {
+        val viewModel = createViewModel()
+        viewModel.onItemClicked(SettingId.COLUMNS)
+
+        viewModel.baseEvents.test {
+            viewModel.onHeaderClicked()
+
+            awaitItem()
+            assertNull(viewModel.state.value.expandedItemId)
+        }
+    }
 }

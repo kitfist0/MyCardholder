@@ -132,6 +132,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onHeaderClicked() {
+        collapseItems()
         viewModelScope.launch {
             if (settingsRepository.cloudSyncEnabled.first()) {
                 navigate(SettingsFragmentDirections.fromSettingsToCloudLogout())
@@ -141,7 +142,20 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun onItemWithoutOptionsClicked(settingId: SettingId) {
+    /** Shows or hides the options of the item, or opens the item's screen if it has no options */
+    fun onItemClicked(settingId: SettingId) {
+        val item = _state.value.settingsItems.firstOrNull { it.id == settingId } ?: return
+        if (item.options.isNotEmpty()) {
+            _state.update {
+                it.copy(expandedItemId = if (it.expandedItemId == settingId) null else settingId)
+            }
+        } else {
+            collapseItems()
+            openScreenOf(settingId)
+        }
+    }
+
+    private fun openScreenOf(settingId: SettingId) {
         when (settingId) {
             SettingId.CATEGORIES ->
                 navigate(SettingsFragmentDirections.fromSettingsToCategoryList())
@@ -164,6 +178,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun onItemOptionClicked(settingId: SettingId, optionId: String) {
+        collapseItems()
         when (settingId) {
             SettingId.THEME ->
                 viewModelScope.launch {
@@ -183,6 +198,10 @@ class SettingsViewModel @Inject constructor(
             else -> {
             }
         }
+    }
+
+    private fun collapseItems() {
+        _state.update { it.copy(expandedItemId = null) }
     }
 
     private fun updateState(
