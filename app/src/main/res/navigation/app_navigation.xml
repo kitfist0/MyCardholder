@@ -8,8 +8,7 @@
     <fragment
         android:id="@+id/permission_fragment"
         android:name="my.cardholder.ui.permission.PermissionFragment"
-        android:label="@string/permission_label"
-        tools:layout="@layout/fragment_permission">
+        android:label="@string/permission_label">
         <!-- An existing card to scan a new barcode for; 0 (Card.NEW_CARD_ID) adds a new card instead -->
         <argument
             android:name="card_id"
