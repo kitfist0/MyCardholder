@@ -4,11 +4,6 @@ import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,6 +44,7 @@ import my.cardholder.R
 import my.cardholder.data.model.CloudProvider
 import my.cardholder.data.model.CloudProvider.Companion.getDrawableRes
 import my.cardholder.theme.CardholderTheme
+import my.cardholder.ui.common.SelectionCheck
 
 @Composable
 fun CloudLoginScreen(
@@ -190,33 +185,17 @@ private fun CloudProviderCard(
                 style = MaterialTheme.typography.bodyLarge,
             )
             if (cloudProviderState.isAvailable) {
-                // The check moves between the cards, so it fades and scales in and out
-                AnimatedVisibility(
-                    visible = cloudProviderState.isSelected,
-                    enter = fadeIn() + scaleIn(),
-                    exit = fadeOut() + scaleOut(),
-                ) {
-                    EndIcon(
-                        R.drawable.ic_done,
-                        // As colorControlNormal the icon is tinted with
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                SelectionCheck(visible = cloudProviderState.isSelected)
             } else {
-                EndIcon(R.drawable.ic_error, tint = contentColor)
+                Icon(
+                    painter = painterResource(R.drawable.ic_error),
+                    contentDescription = null,
+                    modifier = Modifier.padding(start = 16.dp),
+                    tint = contentColor,
+                )
             }
         }
     }
-}
-
-@Composable
-private fun EndIcon(iconRes: Int, tint: Color) {
-    Icon(
-        painter = painterResource(iconRes),
-        contentDescription = null,
-        modifier = Modifier.padding(start = 16.dp),
-        tint = tint,
-    )
 }
 
 @Preview(name = "Light")
