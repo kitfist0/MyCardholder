@@ -207,8 +207,7 @@
     <fragment
         android:id="@+id/card_logo_fragment"
         android:name="my.cardholder.ui.card.logo.CardLogoFragment"
-        android:label="Logo"
-        tools:layout="@layout/fragment_card_logo" />
+        android:label="Logo" />
 
     <fragment
         android:id="@+id/card_zoom_fragment"
