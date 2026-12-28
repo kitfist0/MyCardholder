@@ -1,29 +1,10 @@
 package my.cardholder.ui.card.comment
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.exclude
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -32,19 +13,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
+import my.cardholder.ui.card.common.CardTextPage
 
 @Composable
 fun CardCommentScreen(
@@ -79,7 +54,6 @@ fun CardCommentScreen(
     )
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CardCommentContent(
     state: CardCommentState,
@@ -87,57 +61,14 @@ private fun CardCommentContent(
     snackbarHostState: SnackbarHostState,
     onOkClick: () -> Unit,
 ) {
-    val isLoaded = state is CardCommentState.Success
-    Scaffold(
-        topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.card_comment_title)) })
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { innerPadding ->
-        val focusRequester = remember { FocusRequester() }
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                // The comment and the button stay above the keyboard; the Scaffold already keeps them above the system bars
-                .windowInsetsPadding(WindowInsets.ime.exclude(WindowInsets.systemBars)),
-        ) {
-            // A plain page for the text, without the box of a text field, as in the XML screen
-            TextField(
-                state = commentState,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .focusRequester(focusRequester),
-                enabled = isLoaded,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = MaterialTheme.colorScheme.background,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.background,
-                    disabledContainerColor = MaterialTheme.colorScheme.background,
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    disabledIndicatorColor = Color.Transparent,
-                ),
-            )
-            FloatingActionButton(
-                onClick = onOkClick,
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(32.dp),
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_done),
-                    contentDescription = stringResource(android.R.string.ok),
-                )
-            }
-        }
-        // The keyboard opens right away, as the comment is what this screen is for
-        LaunchedEffect(isLoaded) {
-            if (isLoaded) {
-                focusRequester.requestFocus()
-            }
-        }
-    }
+    CardTextPage(
+        title = stringResource(R.string.card_comment_title),
+        textState = commentState,
+        isLoaded = state is CardCommentState.Success,
+        snackbarHostState = snackbarHostState,
+        onOkClick = onOkClick,
+        capitalization = KeyboardCapitalization.Sentences,
+    )
 }
 
 @Preview(name = "Light")

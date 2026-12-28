@@ -146,8 +146,7 @@
     <fragment
         android:id="@+id/card_content_fragment"
         android:name="my.cardholder.ui.card.content.CardContentFragment"
-        android:label="@string/card_content_label"
-        tools:layout="@layout/fragment_card_content">
+        android:label="@string/card_content_label">
         <argument
             android:name="card_id"
             app:argType="long" />
