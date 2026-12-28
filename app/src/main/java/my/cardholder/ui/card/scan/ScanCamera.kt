@@ -1,11 +1,12 @@
 package my.cardholder.ui.card.scan
 
+import androidx.camera.compose.CameraXViewfinder
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.SurfaceRequest
 import androidx.camera.lifecycle.ProcessCameraProvider
-import androidx.camera.view.PreviewView
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -16,7 +17,6 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.concurrent.futures.await
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -49,28 +49,25 @@ fun ScanCameraPreview(
     DisposableEffect(analysisExecutor) {
         onDispose { analysisExecutor.shutdown() }
     }
-    var previewView by remember { mutableStateOf<PreviewView?>(null) }
+    // The surface the preview asks for each time the camera is bound
+    var surfaceRequest by remember { mutableStateOf<SurfaceRequest?>(null) }
 
-    AndroidView(
-        factory = { PreviewView(it).also { view -> previewView = view } },
-        modifier = modifier,
-    )
+    surfaceRequest?.let { request ->
+        CameraXViewfinder(surfaceRequest = request, modifier = modifier)
+    }
 
-    LifecycleResumeEffect(camera, previewView) {
-        val view = previewView
+    LifecycleResumeEffect(camera) {
         var cameraProvider: ProcessCameraProvider? = null
-        val bindJob = view?.let {
-            scope.launch {
-                val provider = ProcessCameraProvider.getInstance(context).await()
-                cameraProvider = provider
-                provider.unbindAll()
-                camera.preview.surfaceProvider = view.surfaceProvider
-                camera.imageAnalysis.setAnalyzer(analysisExecutor) { image -> currentOnImage(image) }
-                provider.bindToLifecycle(lifecycleOwner, camera.selector, camera.preview, camera.imageAnalysis)
-            }
+        val bindJob = scope.launch {
+            val provider = ProcessCameraProvider.getInstance(context).await()
+            cameraProvider = provider
+            provider.unbindAll()
+            camera.preview.setSurfaceProvider { request -> surfaceRequest = request }
+            camera.imageAnalysis.setAnalyzer(analysisExecutor) { image -> currentOnImage(image) }
+            provider.bindToLifecycle(lifecycleOwner, camera.selector, camera.preview, camera.imageAnalysis)
         }
         onPauseOrDispose {
-            bindJob?.cancel()
+            bindJob.cancel()
             camera.imageAnalysis.clearAnalyzer()
             cameraProvider?.unbindAll()
         }
