@@ -2,11 +2,13 @@ package my.cardholder.ui.card.display
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.Navigator
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import my.cardholder.BuildConfig
 import my.cardholder.R
 import my.cardholder.data.CardRepository
 import my.cardholder.data.SettingsRepository
@@ -84,34 +86,36 @@ class CardDisplayViewModel @Inject constructor(
         }
     }
 
-    fun onBarcodeImageClicked(extras: Navigator.Extras) {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardZoom(cardId), extras)
+    fun onBarcodeImageClicked() {
+        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardZoom(cardId))
     }
 
-    fun onToolbarMenuItemClicked(itemId: Int) {
-        if (itemId == R.id.card_delete_menu_item) {
-            navigate(CardDisplayFragmentDirections.fromCardDisplayToDeleteCard(cardId))
-        } else if (itemId == R.id.card_share_menu_item) {
-            (state.value as? CardDisplayState.Success)?.let {
-                startActivityToShare(it.cardContent)
-            }
-        } else if (itemId == R.id.card_shortcut_menu_item) {
-            requestPinShortcut()
+    fun onShareButtonClicked() {
+        (state.value as? CardDisplayState.Success)?.let {
+            startActivityToShare(it.cardContent)
         }
     }
 
-    fun onCardContentTextLongClicked(extras: Navigator.Extras): Boolean {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardContent(cardId), extras)
-        return true
+    fun onShortcutButtonClicked() {
+        requestPinShortcut()
     }
 
-    fun onCardCommentTextLongClicked(extras: Navigator.Extras): Boolean {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardComment(cardId), extras)
-        return true
+    fun onDeleteButtonClicked() {
+        navigate(CardDisplayFragmentDirections.fromCardDisplayToDeleteCard(cardId))
     }
 
-    fun onEditFabClicked(extras: Navigator.Extras) {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(cardId), extras)
+    fun onCardContentLongClicked() {
+        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardContent(cardId))
+    }
+
+    fun onCardCommentLongClicked() {
+        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardComment(cardId))
+    }
+
+    fun onEditFabClicked() {
+        if (state.value is CardDisplayState.Success) {
+            navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(cardId))
+        }
     }
 
     private fun requestPinShortcut() {

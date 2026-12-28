@@ -2,17 +2,11 @@ package my.cardholder.ui.common
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
@@ -28,9 +22,9 @@ private val LOGO_PADDING = 8.dp
 private val LOGO_CORNER_RADIUS = 16.dp
 
 /**
- * The logo of [logoUrl] on a white rounded square, as [my.cardholder.util.ext.loadLogoImage] shows it:
- * a website address shows the website's icon. Shows [defaultDrawableRes] until the logo is loaded,
- * and when it can't be.
+ * The logo of [logoUrl] as [my.cardholder.util.ext.loadLogoImage] shows it: padded on a white rounded
+ * square, and a website address shows the website's icon. Shows [defaultDrawableRes] until the logo is
+ * loaded, and when it can't be.
  */
 @Composable
 fun LogoImage(
@@ -57,26 +51,19 @@ fun LogoImage(
             }?.asImageBitmap()
         }
     }
-    val shape = RoundedCornerShape(LOGO_CORNER_RADIUS)
-    Box(
-        modifier = modifier
-            .shadow(elevation = 4.dp, shape = shape)
-            .background(Color.White, shape),
-    ) {
-        val loadedLogo = logo
-        if (loadedLogo != null) {
-            Image(
-                bitmap = loadedLogo,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-            )
-        } else {
-            Image(
-                painter = painterResource(defaultDrawableRes),
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
-            )
-        }
+    val loadedLogo = logo
+    if (loadedLogo != null) {
+        Image(
+            bitmap = loadedLogo,
+            contentDescription = null,
+            modifier = modifier,
+        )
+    } else {
+        Image(
+            painter = painterResource(defaultDrawableRes),
+            contentDescription = null,
+            modifier = modifier,
+            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
+        )
     }
 }

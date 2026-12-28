@@ -28,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -125,10 +127,14 @@ private fun LogoSample(label: String, link: String) {
             label = { Text(label) },
         )
         Spacer(Modifier.width(16.dp))
+        val shape = RoundedCornerShape(16.dp)
         LogoImage(
             logoUrl = link,
             defaultDrawableRes = R.drawable.ic_broken_img,
-            modifier = Modifier.size(SAMPLE_SIZE),
+            modifier = Modifier
+                .size(SAMPLE_SIZE)
+                .shadow(elevation = 4.dp, shape = shape)
+                .background(Color.White, shape),
         )
     }
 }

@@ -8,6 +8,7 @@ import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -19,6 +20,7 @@ import my.cardholder.data.CardRepository
 import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.CardAndCategory
+import my.cardholder.data.model.Category
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.shortcut.CardShortcutManager
 import my.cardholder.ui.base.BaseEvent
@@ -65,12 +67,12 @@ class CardDisplayViewModelTest {
     }
 
     @Test
-    fun `shortcut menu item requests pinning the card shortcut`() = runTest {
+    fun `shortcut button requests pinning the card shortcut`() = runTest {
         coEvery { cardShortcutManager.requestPinShortcut(card) } returns true
         val viewModel = createViewModel()
 
         viewModel.baseEvents.test {
-            viewModel.onToolbarMenuItemClicked(R.id.card_shortcut_menu_item)
+            viewModel.onShortcutButtonClicked()
 
             coVerify { cardShortcutManager.requestPinShortcut(card) }
             expectNoEvents()
@@ -78,12 +80,12 @@ class CardDisplayViewModelTest {
     }
 
     @Test
-    fun `shortcut menu item shows snack when pinning is not supported`() = runTest {
+    fun `shortcut button shows snack when pinning is not supported`() = runTest {
         coEvery { cardShortcutManager.requestPinShortcut(card) } returns false
         val viewModel = createViewModel()
 
         viewModel.baseEvents.test {
-            viewModel.onToolbarMenuItemClicked(R.id.card_shortcut_menu_item)
+            viewModel.onShortcutButtonClicked()
 
             assertEquals(
                 BaseEvent.SnackMessage(Text.Resource(R.string.card_display_shortcut_not_supported_message)),
@@ -93,13 +95,121 @@ class CardDisplayViewModelTest {
     }
 
     @Test
-    fun `shortcut menu item does nothing for a missing card`() = runTest {
+    fun `shortcut button does nothing for a missing card`() = runTest {
         coEvery { cardRepository.getCard(CARD_ID) } returns null
         val viewModel = createViewModel()
 
-        viewModel.onToolbarMenuItemClicked(R.id.card_shortcut_menu_item)
+        viewModel.onShortcutButtonClicked()
 
         coVerify(exactly = 0) { cardShortcutManager.requestPinShortcut(any()) }
+    }
+
+    @Test
+    fun `share button shares card content`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onShareButtonClicked()
+
+            assertEquals(BaseEvent.StartActivity.ActionSend("content"), awaitItem())
+        }
+    }
+
+    @Test
+    fun `delete button opens card deletion`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onDeleteButtonClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToDeleteCard(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `barcode click opens barcode zoom`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onBarcodeImageClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardZoom(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `content long click opens card content editing`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onCardContentLongClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardContent(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `comment long click opens card comment editing`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onCardCommentLongClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardComment(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `edit button opens card editing`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onEditFabClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `edit button does nothing before card is loaded`() = runTest {
+        every { cardRepository.getCardAndCategory(CARD_ID) } returns MutableSharedFlow()
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onEditFabClicked()
+
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun `state contains card and its category`() {
+        every { cardRepository.getCardAndCategory(CARD_ID) } returns flowOf(
+            CardAndCategory(card.copy(logo = "example.com", comment = "comment"), Category(id = 1, name = "Shops"))
+        )
+
+        val state = createViewModel().state.value as CardDisplayState.Success
+
+        assertEquals("Shops", state.cardCategory)
+        assertEquals("example.com", state.cardLogo)
+        assertEquals("Card", state.cardName)
+        assertEquals("content", state.cardContent)
+        assertEquals("comment", state.cardComment)
     }
 
     @Test

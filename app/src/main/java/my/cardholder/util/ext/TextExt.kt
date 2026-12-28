@@ -4,6 +4,7 @@ import android.util.Patterns
 import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -59,25 +60,36 @@ fun stringResourceWithStyledArg(
 
 private const val PLACEHOLDER = "%s"
 
-/** The string resource with its web addresses as links that open in a browser, as `android:autoLink="web"` does, in the color of links of views */
+/** The string resource with its web addresses as links, see [textWithWebLinks] */
 @Composable
 fun stringResourceWithWebLinks(@StringRes resId: Int): AnnotatedString {
-    val text = stringResource(resId)
+    return textWithWebLinks(stringResource(resId))
+}
+
+/**
+ * The text with its web addresses as links that open in a browser, as `android:autoLink="web"` does,
+ * in the color of links of views. An address without a scheme, such as example.com, opens over http.
+ */
+@Composable
+fun textWithWebLinks(text: String): AnnotatedString {
     val linkStyles = TextLinkStyles(
         style = SpanStyle(
             color = MaterialTheme.colorScheme.primary,
             textDecoration = TextDecoration.Underline,
         )
     )
-    return buildAnnotatedString {
-        var end = 0
-        val matcher = Patterns.WEB_URL.matcher(text)
-        while (matcher.find()) {
-            append(text, end, matcher.start())
-            val url = matcher.group()
-            withLink(LinkAnnotation.Url(url, linkStyles)) { append(url) }
-            end = matcher.end()
+    return remember(text, linkStyles) {
+        buildAnnotatedString {
+            var end = 0
+            val matcher = Patterns.WEB_URL.matcher(text)
+            while (matcher.find()) {
+                append(text, end, matcher.start())
+                val address = matcher.group()
+                val url = if (address.contains("://")) address else "http://$address"
+                withLink(LinkAnnotation.Url(url, linkStyles)) { append(address) }
+                end = matcher.end()
+            }
+            append(text, end, text.length)
         }
-        append(text, end, text.length)
     }
 }
