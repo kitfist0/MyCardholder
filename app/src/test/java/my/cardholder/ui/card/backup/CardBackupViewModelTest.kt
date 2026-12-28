@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import app.cash.turbine.test
 import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -140,6 +141,89 @@ class CardBackupViewModelTest {
 
         assertFalse(viewModel.state.value.syncCardsButtonIsVisible)
         assertFalse(viewModel.state.value.exportCardsButtonIsVisible)
+    }
+
+    @Test
+    fun `export click opens file creation once`() = runTest {
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.onExportCardsButtonClicked()
+        assertTrue(viewModel.state.value.launchBackupFileExport)
+
+        viewModel.onBackupFileExportLaunched()
+        assertFalse(viewModel.state.value.launchBackupFileExport)
+    }
+
+    @Test
+    fun `import click opens file selection once`() = runTest {
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.onImportCardsButtonClicked()
+        assertTrue(viewModel.state.value.launchBackupFileImport)
+
+        viewModel.onBackupFileImportLaunched()
+        assertFalse(viewModel.state.value.launchBackupFileImport)
+    }
+
+    @Test
+    fun `canceled file selection starts no operation`() = runTest {
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.onBackupFileImportResult(null)
+        viewModel.onBackupFileExportResult(null)
+
+        verify(exactly = 0) { backupRepository.importFromBackupFile(any()) }
+        verify(exactly = 0) { backupRepository.exportToBackupFile(any()) }
+        assertEquals(R.string.card_backup_dialog_default_title, viewModel.state.value.titleRes)
+    }
+
+    @Test
+    fun `import progress is shown with its title`() = runTest {
+        every { backupRepository.importFromBackupFile(inputStream) } returns flowOf(BackupResult.Progress(40))
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.onBackupFileImportResult(inputStream)
+
+        assertEquals(R.string.card_backup_dialog_import_progress_title, viewModel.state.value.titleRes)
+        assertEquals(40, viewModel.state.value.progressPercentage)
+    }
+
+    @Test
+    fun `sync click opens cloud login`() = runTest {
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.baseEvents.test {
+            viewModel.onSyncCardsButtonClicked()
+
+            assertEquals(BaseEvent.Navigate(CardBackupDialogDirections.fromCardBackupToCloudLogin()), awaitItem())
+        }
+    }
+
+    @Test
+    fun `closing dialog during operation shows it is canceled`() = runTest {
+        every { backupRepository.importFromBackupFile(inputStream) } returns flowOf(BackupResult.Progress(40))
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+        viewModel.onBackupFileImportResult(inputStream)
+
+        viewModel.baseEvents.test {
+            viewModel.onDialogDismiss()
+
+            assertEquals(
+                BaseEvent.ToastMessage(Text.Resource(R.string.card_backup_dialog_operation_canceled_message)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `closing dialog without operation shows nothing`() = runTest {
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.baseEvents.test {
+            viewModel.onDialogDismiss()
+
+            expectNoEvents()
+        }
     }
 
     private fun createViewModel(showOnlyImportButtons: Boolean) = CardBackupViewModel(

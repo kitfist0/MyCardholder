@@ -378,8 +378,7 @@
     <dialog
         android:id="@+id/card_backup_dialog"
         android:name="my.cardholder.ui.card.backup.CardBackupDialog"
-        android:label="@string/card_backup_dialog_label"
-        tools:layout="@layout/dialog_card_backup">
+        android:label="@string/card_backup_dialog_label">
         <argument
             android:name="show_only_import_buttons"
             android:defaultValue="false"

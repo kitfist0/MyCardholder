@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -76,6 +77,7 @@ fun BottomSheetButton(
     text: String,
     @DrawableRes iconRes: Int,
     onClick: () -> Unit,
+    enabled: Boolean = true,
     textColor: Color = LocalContentColor.current,
     // As colorControlNormal of the XML bottom sheets
     iconTint: Color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -84,7 +86,9 @@ fun BottomSheetButton(
         modifier = Modifier
             .fillMaxWidth()
             .height(dimensionResource(R.dimen.bottom_sheet_button_height))
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
+            // The disabled content alpha of Material
+            .alpha(if (enabled) 1f else 0.38f)
             .padding(horizontal = dimensionResource(R.dimen.bottom_sheet_view_padding)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
