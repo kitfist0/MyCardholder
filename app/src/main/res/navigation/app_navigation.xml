@@ -39,8 +39,7 @@
     <fragment
         android:id="@+id/card_crop_fragment"
         android:name="my.cardholder.ui.card.crop.CardCropFragment"
-        android:label="@string/card_crop_label"
-        tools:layout="@layout/fragment_card_crop">
+        android:label="@string/card_crop_label">
         <argument
             android:name="image_uri"
             app:argType="string" />

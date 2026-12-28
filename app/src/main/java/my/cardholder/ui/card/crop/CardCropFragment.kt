@@ -1,55 +1,17 @@
 package my.cardholder.ui.card.crop
 
-import androidx.core.view.isVisible
+import androidx.compose.runtime.Composable
 import androidx.fragment.app.viewModels
-import com.canhub.cropper.CropImageOptions
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.FragmentCardCropBinding
-import my.cardholder.ui.base.BaseFragment
-import my.cardholder.util.ext.collectWhenStarted
-import androidx.core.net.toUri
+import my.cardholder.ui.base.BaseComposeFragment
 
 @AndroidEntryPoint
-class CardCropFragment : BaseFragment<FragmentCardCropBinding>(
-    FragmentCardCropBinding::inflate
-) {
+class CardCropFragment : BaseComposeFragment() {
 
     override val viewModel: CardCropViewModel by viewModels()
 
-    override fun initViews() {
-        with(binding) {
-            cardCropImageView.setImageCropOptions(CropImageOptions())
-            cardCropImageView.setOnCropImageCompleteListener { _, result ->
-                // The cropped image is saved to a cache file, so only its uri goes to the view model.
-                viewModel.onProcessingCompleted(result.uriContent?.toString())
-            }
-            cardCropOkFab.setOnClickListener {
-                viewModel.onOkFabClicked()
-            }
-        }
-    }
-
-    override fun collectData() {
-        collectWhenStarted(viewModel.state) { state ->
-            when (state) {
-                is CardCropState.Selection -> {
-                    binding.cardCropProgress.isVisible = false
-                    binding.cardCropOkFab.isVisible = true
-                    binding.cardCropImageView.apply {
-                        isVisible = true
-                        imageUri ?: setImageUriAsync(state.selectedImageUri.toUri())
-                    }
-                    if (state.startProcessingEvent) {
-                        binding.cardCropImageView.croppedImageAsync()
-                        viewModel.onProcessingStarted()
-                    }
-                }
-                is CardCropState.Processing -> {
-                    binding.cardCropProgress.isVisible = true
-                    binding.cardCropImageView.isVisible = false
-                    binding.cardCropOkFab.isVisible = false
-                }
-            }
-        }
+    @Composable
+    override fun Screen() {
+        CardCropScreen(viewModel = viewModel, snackbarHostState = snackbarHostState)
     }
 }
