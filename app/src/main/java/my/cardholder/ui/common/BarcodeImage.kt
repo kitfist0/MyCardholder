@@ -23,8 +23,8 @@ import my.cardholder.R
 import java.io.File
 
 /**
- * The barcode image of [barcodeFile] with rounded corners, as [my.cardholder.util.ext.loadBarcodeImage]
- * shows it: in its original size, so it stays sharp when it is scaled to fit. Shows nothing until it is loaded.
+ * The barcode image of [barcodeFile] with rounded corners, in its original size, so it stays sharp
+ * when it is scaled to fit. Shows nothing until it is loaded.
  */
 @Composable
 fun BarcodeImage(

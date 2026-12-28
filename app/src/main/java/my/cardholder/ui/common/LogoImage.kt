@@ -14,12 +14,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import my.cardholder.util.LogoLoader
-
-private val LOGO_SIZE = 128.dp
-private val LOGO_PADDING = 8.dp
-private val LOGO_CORNER_RADIUS = 16.dp
 
 /**
  * The logo of [logoUrl] as [my.cardholder.util.ext.loadLogoImage] shows it: padded on a white rounded
@@ -32,29 +29,10 @@ fun LogoImage(
     @DrawableRes defaultDrawableRes: Int,
     modifier: Modifier = Modifier,
 ) {
-    val context = LocalContext.current
-    val density = LocalDensity.current
-    val isPreview = LocalInspectionMode.current
-    val logo by produceState<ImageBitmap?>(initialValue = null, logoUrl) {
-        value = null
-        val url = logoUrl?.ifEmpty { null }
-        if (url != null && !isPreview) {
-            value = with(density) {
-                LogoLoader(context).loadBitmap(
-                    imageUrl = url,
-                    sizePx = LOGO_SIZE.roundToPx(),
-                    paddingPx = LOGO_PADDING.roundToPx(),
-                    cornerRadiusPx = LOGO_CORNER_RADIUS.roundToPx(),
-                    // Waits as long as it takes, as the screen does, unlike widgets and shortcuts
-                    timeoutMs = Long.MAX_VALUE,
-                )
-            }?.asImageBitmap()
-        }
-    }
-    val loadedLogo = logo
-    if (loadedLogo != null) {
+    val logo = rememberLogoBitmap(logoUrl)
+    if (logo != null) {
         Image(
-            bitmap = loadedLogo,
+            bitmap = logo,
             contentDescription = null,
             modifier = modifier,
         )
@@ -66,4 +44,37 @@ fun LogoImage(
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurfaceVariant),
         )
     }
+}
+
+/**
+ * Loads the logo of [logoUrl] as a bitmap of [size], padded on a white rounded square; null until it is
+ * loaded, and when it can't be. A new link replaces the logo of the previous one, e.g. while it's typed.
+ */
+@Composable
+fun rememberLogoBitmap(
+    logoUrl: String?,
+    size: Dp = 128.dp,
+    padding: Dp = 8.dp,
+    cornerRadius: Dp = 16.dp,
+): ImageBitmap? {
+    val context = LocalContext.current
+    val density = LocalDensity.current
+    val isPreview = LocalInspectionMode.current
+    val logo by produceState<ImageBitmap?>(initialValue = null, logoUrl, size, padding, cornerRadius) {
+        value = null
+        val url = logoUrl?.ifEmpty { null }
+        if (url != null && !isPreview) {
+            value = with(density) {
+                LogoLoader(context).loadBitmap(
+                    imageUrl = url,
+                    sizePx = size.roundToPx(),
+                    paddingPx = padding.roundToPx(),
+                    cornerRadiusPx = cornerRadius.roundToPx(),
+                    // Waits as long as it takes, as the screens do, unlike widgets and shortcuts
+                    timeoutMs = Long.MAX_VALUE,
+                )
+            }?.asImageBitmap()
+        }
+    }
+    return logo
 }

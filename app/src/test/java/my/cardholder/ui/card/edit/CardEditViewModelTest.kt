@@ -1,6 +1,7 @@
 package my.cardholder.ui.card.edit
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.coVerifyOrder
@@ -23,6 +24,7 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.CardAndCategory
 import my.cardholder.data.model.LogoSuggestion
 import my.cardholder.data.model.SupportedFormat
+import my.cardholder.ui.base.BaseEvent
 import my.cardholder.util.ImageUrlValidator
 import my.cardholder.util.NetworkChecker
 import org.junit.After
@@ -267,6 +269,34 @@ class CardEditViewModelTest {
         val viewModel = createViewModel()
 
         assertEquals(emptyList<LogoSuggestion>(), (viewModel.state.value as CardEditState.Success).logoSuggestions)
+    }
+
+    @Test
+    fun `content click opens card content editing`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onCardContentClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardEditFragmentDirections.fromCardEditToCardContent(CARD_ID)),
+                awaitItem(),
+            )
+        }
+    }
+
+    @Test
+    fun `comment click opens card comment editing`() = runTest {
+        val viewModel = createViewModel()
+
+        viewModel.baseEvents.test {
+            viewModel.onCardCommentClicked()
+
+            assertEquals(
+                BaseEvent.Navigate(CardEditFragmentDirections.fromCardEditToCardComment(CARD_ID)),
+                awaitItem(),
+            )
+        }
     }
 
     private fun createViewModel() = CardEditViewModel(

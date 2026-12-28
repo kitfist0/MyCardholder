@@ -184,8 +184,7 @@
     <fragment
         android:id="@+id/card_edit_fragment"
         android:name="my.cardholder.ui.card.edit.CardEditFragment"
-        android:label="@string/card_edit_label"
-        tools:layout="@layout/fragment_card_edit">
+        android:label="@string/card_edit_label">
         <argument
             android:name="card_id"
             app:argType="long" />

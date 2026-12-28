@@ -2,11 +2,15 @@ package my.cardholder.ui.card.edit
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.Navigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.data.BrandRepository
@@ -150,8 +154,8 @@ class CardEditViewModel @Inject constructor(
         cardNameToSave.value = nameToSave
     }
 
-    fun onCardContentClicked(extras: Navigator.Extras) {
-        navigate(CardEditFragmentDirections.fromCardEditToCardContent(cardId), extras)
+    fun onCardContentClicked() {
+        navigate(CardEditFragmentDirections.fromCardEditToCardContent(cardId))
     }
 
     fun onCardContentScanIconClicked() {
@@ -176,8 +180,8 @@ class CardEditViewModel @Inject constructor(
         }
     }
 
-    fun onCardCommentClicked(extras: Navigator.Extras) {
-        navigate(CardEditFragmentDirections.fromCardEditToCardComment(cardId), extras)
+    fun onCardCommentClicked() {
+        navigate(CardEditFragmentDirections.fromCardEditToCardComment(cardId))
     }
 
     fun onCardLogoHelpIconClicked() {
