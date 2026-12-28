@@ -212,8 +212,7 @@
     <fragment
         android:id="@+id/card_zoom_fragment"
         android:name="my.cardholder.ui.card.zoom.CardZoomFragment"
-        android:label="@string/card_zoom_label"
-        tools:layout="@layout/fragment_card_zoom">
+        android:label="@string/card_zoom_label">
         <argument
             android:name="card_id"
             app:argType="long" />
