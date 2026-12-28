@@ -69,9 +69,6 @@ google-firebase-bom = { group = "com.google.firebase", name = "firebase-bom", ve
 google-firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics" }
 google-firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
 
-# google flexbox
-google-flexbox = { group = "com.google.android.flexbox", name = "flexbox", version = "3.0.0" }
-
 # google material
 google-material = { group = "com.google.android.material", name = "material", version = "1.13.0" }
 

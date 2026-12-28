@@ -118,8 +118,7 @@
     <fragment
         android:id="@+id/card_search_fragment"
         android:name="my.cardholder.ui.card.search.CardSearchFragment"
-        android:label="@string/card_search_label"
-        tools:layout="@layout/fragment_card_search">
+        android:label="@string/card_search_label">
         <action
             android:id="@+id/from_card_search_to_card_display"
             app:destination="@id/card_display_fragment"

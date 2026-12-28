@@ -202,9 +202,6 @@ dependencies {
     implementation(libs.google.firebase.analytics)
     implementation(libs.google.firebase.crashlytics)
 
-    // Flexbox
-    implementation(libs.google.flexbox)
-
     // Material
     implementation(libs.google.material)
 

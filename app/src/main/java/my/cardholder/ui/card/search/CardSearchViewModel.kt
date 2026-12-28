@@ -1,7 +1,6 @@
 package my.cardholder.ui.card.search
 
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.Navigator
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -73,8 +72,8 @@ class CardSearchViewModel @Inject constructor(
         }
     }
 
-    fun onCardClicked(cardId: Long, extras: Navigator.Extras) {
-        navigate(CardSearchFragmentDirections.fromCardSearchToCardDisplay(cardId), extras)
+    fun onCardClicked(cardId: Long) {
+        navigate(CardSearchFragmentDirections.fromCardSearchToCardDisplay(cardId))
     }
 
     private suspend fun setDefaultState() {
