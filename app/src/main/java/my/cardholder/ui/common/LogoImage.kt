@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import my.cardholder.util.LogoLoader
 
 /**
- * The logo of [logoUrl] as [my.cardholder.util.ext.loadLogoImage] shows it: padded on a white rounded
+ * The logo of [logoUrl] as the card screens show it: padded on a white rounded
  * square, and a website address shows the website's icon. Shows [defaultDrawableRes] until the logo is
  * loaded, and when it can't be.
  */

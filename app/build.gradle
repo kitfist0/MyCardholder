@@ -223,6 +223,9 @@ dependencies {
     implementation(libs.squareup.retrofit2.retrofit)
     implementation(libs.squareup.retrofit2.converter)
 
+    // Reorderable
+    implementation(libs.sh.calvin.reorderable)
+
     // Yandex
     implementation(libs.yandex.authsdk)
 

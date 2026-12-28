@@ -102,8 +102,7 @@
     <fragment
         android:id="@+id/card_list_fragment"
         android:name="my.cardholder.ui.card.list.CardListFragment"
-        android:label="@string/card_list_label"
-        tools:layout="@layout/fragment_card_list">
+        android:label="@string/card_list_label">
         <action
             android:id="@+id/from_card_list_to_card_display"
             app:destination="@id/card_display_fragment" />

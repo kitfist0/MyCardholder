@@ -1,7 +1,6 @@
 <resources>
     <dimen name="barcode_image_corners">8dp</dimen>
     <dimen name="cardholder_recycler_view_padding_horizontal">4dp</dimen>
-    <dimen name="cardholder_card_view_layout_margin">4dp</dimen>
 
     <!--region About-->
     <dimen name="about_app_dev_image_size">90dp</dimen>
@@ -15,26 +14,10 @@
     <!--endregion-->
 
     <!--region CardItem-->
-    <dimen name="card_item_content_padding">16dp</dimen>
-    <dimen name="card_item_corner_radius">16dp</dimen>
     <dimen name="card_item_height">220dp</dimen>
     <dimen name="card_item_rectangle_barcode_height">100dp</dimen>
     <dimen name="card_item_rectangle_barcode_width">250dp</dimen>
     <dimen name="card_item_square_barcode_width">100dp</dimen>
-    <dimen name="card_item_square_logo_size">100dp</dimen>
-    <dimen name="card_item_category_padding_top">4dp</dimen>
-    <dimen name="card_item_category_logo_spacing">8dp</dimen>
-    <!-- Three-column list, where a card shows only the logo and the name -->
-    <dimen name="card_item_compact_content_padding">12dp</dimen>
-    <dimen name="card_item_compact_logo_size">56dp</dimen>
-    <!-- Distance between the tops of neighbouring cards in a single-column list, where cards have
-    real proportions: leaves the logo, name and category (shown in the top end corner in this mode)
-    of a covered card visible, hiding its number -->
-    <dimen name="card_item_stack_stride">160dp</dimen>
-    <!-- Visible top edge of each card in the pile at the top of a scrolled single-column list -->
-    <dimen name="card_item_stack_edge">8dp</dimen>
-    <!-- Shadow of a card on the card it covers in a single-column list, so that cards of one color don't merge -->
-    <dimen name="card_item_stack_shadow_height">8dp</dimen>
     <!--endregion-->
 
     <!--region Widget-->
