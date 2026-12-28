@@ -3,11 +3,12 @@ package my.cardholder.ui.card.comment
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.ui.base.BaseViewModel
-import my.cardholder.ui.card.content.CardContentState
 import javax.inject.Inject
 
 @HiltViewModel
@@ -18,15 +19,17 @@ class CardCommentViewModel @Inject constructor(
 
     private val cardId = CardCommentFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
 
+    /** Null until the comment is loaded, so leaving the screen before that keeps the comment */
     private var commentText: String? = null
 
-    private val _state = MutableStateFlow<CardContentState>(CardContentState.Loading)
+    private val _state = MutableStateFlow<CardCommentState>(CardCommentState.Loading)
     val state = _state.asStateFlow()
 
     init {
         viewModelScope.launch {
-            val cardComment = cardRepository.getCardAndCategory(cardId).first()?.card?.comment
-            _state.value = CardContentState.Success(cardComment.orEmpty())
+            val cardComment = cardRepository.getCardAndCategory(cardId).first()?.card?.comment.orEmpty()
+            commentText = cardComment
+            _state.value = CardCommentState.Success(cardComment)
         }
     }
 
@@ -34,8 +37,10 @@ class CardCommentViewModel @Inject constructor(
         updateCardCommentAndNavigateUp()
     }
 
-    fun onCardCommentTextChanged(changedCardComment: String?) {
-        commentText = changedCardComment
+    fun onCardCommentTextChanged(changedCardComment: String) {
+        if (_state.value is CardCommentState.Success) {
+            commentText = changedCardComment
+        }
     }
 
     fun onOkFabClicked() {
@@ -45,7 +50,10 @@ class CardCommentViewModel @Inject constructor(
     private fun updateCardCommentAndNavigateUp() {
         val cardComment = commentText?.trim()
         viewModelScope.launch {
-            cardRepository.updateCardComment(cardId, cardComment)
+            if (cardComment != null) {
+                // An empty comment is no comment, so a card without one is left unchanged
+                cardRepository.updateCardComment(cardId, cardComment.ifEmpty { null })
+            }
             navigateUp()
         }
     }

@@ -137,8 +137,7 @@
     <fragment
         android:id="@+id/card_comment_fragment"
         android:name="my.cardholder.ui.card.comment.CardCommentFragment"
-        android:label="Comment"
-        tools:layout="@layout/fragment_card_comment">
+        android:label="Comment">
         <argument
             android:name="card_id"
             app:argType="long" />
