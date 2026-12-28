@@ -63,8 +63,7 @@
     <fragment
         android:id="@+id/card_scan_fragment"
         android:name="my.cardholder.ui.card.scan.CardScanFragment"
-        android:label="@string/card_scan_label"
-        tools:layout="@layout/fragment_card_scan">
+        android:label="@string/card_scan_label">
         <!-- An existing card to scan a new barcode for; 0 (Card.NEW_CARD_ID) adds a new card instead -->
         <argument
             android:name="card_id"
