@@ -1,6 +1,5 @@
 <resources>
     <dimen name="barcode_image_corners">8dp</dimen>
-    <dimen name="cardholder_recycler_view_padding_horizontal">4dp</dimen>
 
     <!--region About-->
     <dimen name="about_app_dev_image_size">90dp</dimen>
@@ -37,9 +36,7 @@
     <!--endregion-->
 
     <!--region SearchItem-->
-    <dimen name="search_item_content_padding">8dp</dimen>
     <dimen name="search_item_drawable_padding">8dp</dimen>
-    <dimen name="search_item_text_horizontal_padding">8dp</dimen>
     <!--endregion-->
 
 </resources>

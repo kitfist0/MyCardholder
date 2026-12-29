@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import my.cardholder.R
@@ -26,8 +29,9 @@ import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.data.model.isSquare
 
 /**
- * A card in a list to choose one from: a small card of its color with the kind of its barcode,
- * its name and, with [showContent], its number
+ * A card in a list to choose from: a small card of its color with the kind of its barcode,
+ * its name and, with [showContent], its number. With [isSelected], several cards can be chosen:
+ * a check box at the end shows whether this one is, and a click toggles it.
  */
 @Composable
 fun CardRow(
@@ -35,11 +39,18 @@ fun CardRow(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showContent: Boolean = true,
+    isSelected: Boolean? = null,
 ) {
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .then(
+                if (isSelected != null) {
+                    Modifier.toggleable(value = isSelected, role = Role.Checkbox, onValueChange = { onClick() })
+                } else {
+                    Modifier.clickable(onClick = onClick)
+                }
+            )
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -61,7 +72,11 @@ fun CardRow(
                 )
             }
         }
-        Column(modifier = Modifier.padding(horizontal = 8.dp)) {
+        Column(
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 8.dp),
+        ) {
             Text(
                 text = card.name,
                 style = MaterialTheme.typography.bodyLarge,
@@ -76,6 +91,10 @@ fun CardRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        if (isSelected != null) {
+            // Toggled by a click on the whole row
+            Checkbox(checked = isSelected, onCheckedChange = null)
         }
     }
 }

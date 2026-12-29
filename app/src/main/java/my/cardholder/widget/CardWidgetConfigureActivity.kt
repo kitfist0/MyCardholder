@@ -3,14 +3,16 @@ package my.cardholder.widget
 import android.appwidget.AppWidgetManager
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.isVisible
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.ActivityCardWidgetConfigureBinding
+import my.cardholder.theme.CardholderTheme
+import my.cardholder.theme.DynamicColorsManager
 import my.cardholder.util.ext.collectWhenStarted
-import my.cardholder.util.ext.updateVerticalPaddingAfterApplyingWindowInsets
+import javax.inject.Inject
 
 /**
  * Shown by the launcher when the user adds the cards widget or reconfigures it, and when the user
@@ -20,6 +22,9 @@ import my.cardholder.util.ext.updateVerticalPaddingAfterApplyingWindowInsets
 class CardWidgetConfigureActivity : AppCompatActivity() {
 
     private val viewModel: CardWidgetConfigureViewModel by viewModels()
+
+    @Inject
+    lateinit var dynamicColorsManager: DynamicColorsManager
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,27 +36,11 @@ class CardWidgetConfigureActivity : AppCompatActivity() {
             return
         }
 
-        val adapter = CardWidgetSelectAdapter { cardId ->
-            viewModel.onCardClicked(cardId)
-        }
-
-        val binding = ActivityCardWidgetConfigureBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        with(binding) {
-            root.updateVerticalPaddingAfterApplyingWindowInsets()
-            cardWidgetConfigureToolbar.setNavigationOnClickListener { finish() }
-            cardWidgetConfigureRecyclerView.apply {
-                layoutManager = LinearLayoutManager(this@CardWidgetConfigureActivity)
-                this.adapter = adapter
+        setContent {
+            val dynamicColor by dynamicColorsManager.isEnabled.collectAsStateWithLifecycle()
+            CardholderTheme(dynamicColor = dynamicColor) {
+                CardWidgetConfigureScreen(viewModel = viewModel, onBackClick = ::finish)
             }
-            cardWidgetConfigureSaveFab.setOnClickListener { viewModel.onSaveClicked() }
-        }
-
-        collectWhenStarted(viewModel.state) { state ->
-            adapter.submitList(state.items)
-            binding.cardWidgetConfigureNoCardsText.isVisible = !state.isLoading && state.items.isEmpty()
-            binding.cardWidgetConfigureSaveFab.isEnabled = state.isSaveEnabled
         }
         collectWhenStarted(viewModel.savedEvent) {
             setResult(RESULT_OK, resultIntent)
