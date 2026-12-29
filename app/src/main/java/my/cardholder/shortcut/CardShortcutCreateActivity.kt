@@ -1,13 +1,16 @@
 package my.cardholder.shortcut
 
 import android.os.Bundle
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.databinding.ActivityCardShortcutCreateBinding
+import my.cardholder.theme.CardholderTheme
+import my.cardholder.theme.DynamicColorsManager
 import my.cardholder.util.ext.collectWhenStarted
-import my.cardholder.util.ext.updateVerticalPaddingAfterApplyingWindowInsets
+import javax.inject.Inject
 
 /** Shown by the launcher when the user adds the app's shortcut from the widgets list. */
 @AndroidEntryPoint
@@ -15,30 +18,17 @@ class CardShortcutCreateActivity : AppCompatActivity() {
 
     private val viewModel: CardShortcutCreateViewModel by viewModels()
 
+    @Inject
+    lateinit var dynamicColorsManager: DynamicColorsManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setResult(RESULT_CANCELED)
-
-        val adapter = CardShortcutSelectAdapter { cardId ->
-            viewModel.onCardSelected(cardId)
-        }
-
-        val binding = ActivityCardShortcutCreateBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        with(binding) {
-            root.updateVerticalPaddingAfterApplyingWindowInsets(bottom = false)
-            cardShortcutCreateToolbar.setNavigationOnClickListener { finish() }
-
-            cardShortcutCreateRecyclerView.apply {
-                updateVerticalPaddingAfterApplyingWindowInsets(top = false)
-                layoutManager = LinearLayoutManager(this@CardShortcutCreateActivity)
-                this.adapter = adapter
+        setContent {
+            val dynamicColor by dynamicColorsManager.isEnabled.collectAsStateWithLifecycle()
+            CardholderTheme(dynamicColor = dynamicColor) {
+                CardShortcutCreateScreen(viewModel = viewModel, onBackClick = ::finish)
             }
-        }
-
-        collectWhenStarted(viewModel.cards) { cards ->
-            adapter.submitList(cards)
         }
         collectWhenStarted(viewModel.shortcutCreatedEvent) { resultIntent ->
             setResult(RESULT_OK, resultIntent)

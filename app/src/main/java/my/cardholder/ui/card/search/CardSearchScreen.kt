@@ -59,6 +59,7 @@ import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.data.model.isSquare
 import my.cardholder.theme.CardholderTheme
+import my.cardholder.ui.common.CardRow
 
 @Composable
 fun CardSearchScreen(
@@ -210,52 +211,7 @@ private fun SearchResults(cards: List<Card>, onCardClick: (Long) -> Unit) {
         contentPadding = PaddingValues(horizontal = 4.dp),
     ) {
         items(cards, key = { it.id }) { card ->
-            SearchResult(card = card, onClick = { onCardClick(card.id) })
-        }
-    }
-}
-
-@Composable
-private fun SearchResult(card: Card, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // A small card of the card color, with the kind of its barcode
-        Surface(
-            modifier = Modifier.size(width = 55.dp, height = 35.dp),
-            shape = RoundedCornerShape(6.dp),
-            color = Color(card.getColorInt()),
-            shadowElevation = 1.dp,
-        ) {
-            Box {
-                Icon(
-                    painter = painterResource(if (card.format.isSquare()) R.drawable.ic_qr_code else R.drawable.ic_barcode),
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(4.dp)
-                        .size(20.dp)
-                        .background(Color.White),
-                    tint = Color.Black,
-                )
-            }
-        }
-        Column(modifier = Modifier.padding(horizontal = 8.dp)) {
-            Text(
-                text = card.name,
-                style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                text = card.content,
-                style = MaterialTheme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            CardRow(card = card, onClick = { onCardClick(card.id) })
         }
     }
 }
