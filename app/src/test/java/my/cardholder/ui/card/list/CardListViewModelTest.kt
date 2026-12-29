@@ -20,6 +20,9 @@ import my.cardholder.data.model.CardAndCategory
 import my.cardholder.data.model.NumOfColumns
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardBackupRoute
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardSearchRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -126,7 +129,7 @@ class CardListViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onCardClicked(2)
 
-            assertEquals(BaseEvent.Navigate(CardListFragmentDirections.fromCardListToCardDisplay(2)), awaitItem())
+            assertEquals(BaseEvent.Navigate(CardDisplayRoute(2)), awaitItem())
         }
     }
 
@@ -138,7 +141,7 @@ class CardListViewModelTest {
             viewModel.onImportCardsFabClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardListFragmentDirections.fromCardListToCardBackup(showOnlyImportButtons = true)),
+                BaseEvent.Navigate(CardBackupRoute(showOnlyImportButtons = true)),
                 awaitItem(),
             )
         }
@@ -151,7 +154,7 @@ class CardListViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onSearchFabClicked()
 
-            assertEquals(BaseEvent.Navigate(CardListFragmentDirections.fromCardListToCardSearch()), awaitItem())
+            assertEquals(BaseEvent.Navigate(CardSearchRoute), awaitItem())
         }
     }
 

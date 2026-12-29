@@ -26,6 +26,12 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardCropRoute
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CardScanRoute
+import my.cardholder.ui.navigation.PermissionRoute
 import my.cardholder.util.CameraPermissionHelper
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -70,7 +76,7 @@ class CardScanViewModelTest {
         every { cameraPermissionHelper.isPermissionGranted() } returns false
 
         createViewModel().baseEvents.test {
-            assertEquals(BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToPermission()), awaitItem())
+            assertEquals(BaseEvent.Navigate(PermissionRoute(), popUpTo = CardListRoute::class), awaitItem())
         }
     }
 
@@ -80,7 +86,7 @@ class CardScanViewModelTest {
 
         createViewModel(cardId = CARD_ID).baseEvents.test {
             assertEquals(
-                BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToPermissionForCard(CARD_ID)),
+                BaseEvent.Navigate(PermissionRoute(CARD_ID), popUpTo = CardScanRoute::class, isPopUpToInclusive = true),
                 awaitItem(),
             )
         }
@@ -144,7 +150,7 @@ class CardScanViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToCardDisplay(NEW_CARD_ID)),
+                BaseEvent.Navigate(CardDisplayRoute(NEW_CARD_ID), popUpTo = CardListRoute::class),
                 awaitItem(),
             )
             assertNull(viewModel.state.value.preliminaryScanResult)
@@ -162,7 +168,7 @@ class CardScanViewModelTest {
             viewModel.onPreliminaryResultButtonClicked()
             advanceUntilIdle()
 
-            assertEquals(BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToCardEdit(CARD_ID)), awaitItem())
+            assertEquals(BaseEvent.Navigate(CardEditRoute(CARD_ID), popUpTo = CardEditRoute::class, isPopUpToInclusive = true), awaitItem())
             coVerify { cardRepository.updateCardContentAndFormat(CARD_ID, found.content, found.format) }
         }
     }
@@ -185,7 +191,7 @@ class CardScanViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onBarcodeFileSelectionRequestResult(IMAGE_URI)
 
-            assertEquals(BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToCardCrop(IMAGE_URI)), awaitItem())
+            assertEquals(BaseEvent.Navigate(CardCropRoute(IMAGE_URI), popUpTo = CardListRoute::class), awaitItem())
         }
     }
 
@@ -197,7 +203,7 @@ class CardScanViewModelTest {
             viewModel.onBarcodeFileSelectionRequestResult(IMAGE_URI)
 
             assertEquals(
-                BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToCardCropForCard(IMAGE_URI, CARD_ID)),
+                BaseEvent.Navigate(CardCropRoute(IMAGE_URI, CARD_ID)),
                 awaitItem(),
             )
         }
@@ -223,7 +229,7 @@ class CardScanViewModelTest {
             viewModel.onAddManuallyFabClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardScanFragmentDirections.fromCardScanToCardDisplay(NEW_CARD_ID, openCardEdit = true)),
+                BaseEvent.Navigate(CardDisplayRoute(NEW_CARD_ID, openCardEdit = true), popUpTo = CardListRoute::class),
                 awaitItem(),
             )
         }

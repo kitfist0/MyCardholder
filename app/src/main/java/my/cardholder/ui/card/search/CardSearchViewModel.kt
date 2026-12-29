@@ -2,6 +2,7 @@ package my.cardholder.ui.card.search
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -10,7 +11,9 @@ import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.data.CategoryRepository
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CategoryListRoute
 
 @HiltViewModel
 class CardSearchViewModel @Inject constructor(
@@ -56,7 +59,7 @@ class CardSearchViewModel @Inject constructor(
     }
 
     fun onHeaderItemClicked() {
-        navigate(CardSearchFragmentDirections.fromCardSearchToCategoryList())
+        navigate(CategoryListRoute, popUpTo = CardListRoute::class)
     }
 
     fun onCategoryItemClicked(categoryName: String) {
@@ -73,7 +76,7 @@ class CardSearchViewModel @Inject constructor(
     }
 
     fun onCardClicked(cardId: Long) {
-        navigate(CardSearchFragmentDirections.fromCardSearchToCardDisplay(cardId))
+        navigate(CardDisplayRoute(cardId), popUpTo = CardListRoute::class)
     }
 
     private suspend fun setDefaultState() {

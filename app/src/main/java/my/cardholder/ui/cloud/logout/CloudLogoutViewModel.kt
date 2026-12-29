@@ -2,6 +2,7 @@ package my.cardholder.ui.cloud.logout
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -12,7 +13,7 @@ import my.cardholder.data.model.CloudProvider
 import my.cardholder.di.Google
 import my.cardholder.di.Yandex
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.LogoutConfirmationRoute
 
 @HiltViewModel
 class CloudLogoutViewModel @Inject constructor(
@@ -36,7 +37,7 @@ class CloudLogoutViewModel @Inject constructor(
         viewModelScope.launch {
             val cloudProvider = settingsRepository.cloudProvider.first()
             val accountName = getAccountName(cloudProvider)
-            navigate(CloudLogoutFragmentDirections.fromCloudLogoutToLogoutConfirmation(accountName))
+            navigate(LogoutConfirmationRoute(accountName))
         }
     }
 

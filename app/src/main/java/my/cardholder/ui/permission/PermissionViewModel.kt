@@ -17,6 +17,10 @@ import my.cardholder.data.ScanResultRepository
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CardScanRoute
 import my.cardholder.ui.navigation.PermissionRoute
 import my.cardholder.ui.navigation.argument
 import my.cardholder.util.CameraPermissionHelper
@@ -47,14 +51,14 @@ class PermissionViewModel @Inject constructor(
                 when (scanResult) {
                     is ScanResult.Success -> if (isScanningForExistingCard) {
                         cardRepository.updateCardContentAndFormat(cardId, scanResult.content, scanResult.format)
-                        navigate(PermissionFragmentDirections.fromPermissionToCardEdit(cardId))
+                        navigate(CardEditRoute(cardId), popUpTo = CardEditRoute::class, isPopUpToInclusive = true)
                     } else {
                         cardRepository.insertNewCard(
                             content = scanResult.content,
                             format = scanResult.format,
                             color = scanResult.color,
                         ).also { cardId ->
-                            navigate(PermissionFragmentDirections.fromPermissionToCardDisplay(cardId))
+                            navigate(CardDisplayRoute(cardId), popUpTo = CardListRoute::class)
                         }
                     }
                     is ScanResult.Failure ->
@@ -116,9 +120,9 @@ class PermissionViewModel @Inject constructor(
                 )
             }
         } else if (isScanningForExistingCard) {
-            navigate(PermissionFragmentDirections.fromPermissionToCardScanForCard(cardId))
+            navigate(CardScanRoute(cardId), popUpTo = PermissionRoute::class, isPopUpToInclusive = true)
         } else {
-            navigate(PermissionFragmentDirections.fromPermissionToCardScan())
+            navigate(CardScanRoute(), popUpTo = CardListRoute::class)
         }
     }
 

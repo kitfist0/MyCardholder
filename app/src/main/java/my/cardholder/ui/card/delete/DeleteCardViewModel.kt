@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardListRoute
 import my.cardholder.ui.navigation.DeleteCardRoute
 import my.cardholder.ui.navigation.requireArgument
 
@@ -35,7 +36,7 @@ class DeleteCardViewModel @Inject constructor(
     fun onDeleteConfirmationButtonClicked() {
         viewModelScope.launch {
             cardRepository.deleteCard(cardId)
-            navigate(DeleteCardDialogDirections.fromDeleteCardToCardList())
+            navigate(CardListRoute, popUpTo = CardListRoute::class)
         }
     }
 }

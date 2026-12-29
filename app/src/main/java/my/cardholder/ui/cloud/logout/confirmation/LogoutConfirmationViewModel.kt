@@ -13,6 +13,7 @@ import my.cardholder.di.Google
 import my.cardholder.di.Yandex
 import my.cardholder.ui.base.BaseViewModel
 import my.cardholder.ui.navigation.LogoutConfirmationRoute
+import my.cardholder.ui.navigation.SettingsRoute
 import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
 
@@ -40,7 +41,7 @@ class LogoutConfirmationViewModel @Inject constructor(
             }
                 .onSuccess {
                     settingsRepository.setCloudSyncEnabled(false)
-                    navigate(LogoutConfirmationDialogDirections.fromLogoutConfirmationToSettings())
+                    navigate(SettingsRoute, popUpTo = SettingsRoute::class)
                 }
                 .onFailure {
                     showToast(Text.Simple("ERROR: ${it.message}"))

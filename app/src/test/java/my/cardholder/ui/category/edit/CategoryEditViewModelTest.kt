@@ -15,6 +15,7 @@ import my.cardholder.R
 import my.cardholder.data.CategoryRepository
 import my.cardholder.data.model.Category
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.DeleteCategoryRoute
 import my.cardholder.util.Text
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -152,7 +153,7 @@ class CategoryEditViewModelTest {
             viewModel.onDeleteButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CategoryEditFragmentDirections.fromCategoryEditToDeleteCategory(CATEGORY_ID)),
+                BaseEvent.Navigate(DeleteCategoryRoute(CATEGORY_ID)),
                 awaitItem()
             )
         }

@@ -11,6 +11,7 @@ import my.cardholder.data.CategoryRepository
 import my.cardholder.data.model.Category
 import my.cardholder.ui.base.BaseViewModel
 import my.cardholder.ui.navigation.CategoryEditRoute
+import my.cardholder.ui.navigation.DeleteCategoryRoute
 import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
 
@@ -43,7 +44,7 @@ class CategoryEditViewModel @Inject constructor(
     }
 
     fun onDeleteButtonClicked() {
-        navigate(CategoryEditFragmentDirections.fromCategoryEditToDeleteCategory(categoryId))
+        navigate(DeleteCategoryRoute(categoryId))
     }
 
     fun onCategoryNameChanged(categoryName: String?) {

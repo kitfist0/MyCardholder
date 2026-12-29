@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import my.cardholder.BuildConfig
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.SpecsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,7 +46,7 @@ class InfoViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onSupportedFormatsButtonClicked()
 
-            assertEquals(BaseEvent.Navigate(InfoDialogDirections.fromInfoToSpecs()), awaitItem())
+            assertEquals(BaseEvent.Navigate(SpecsRoute), awaitItem())
         }
     }
 

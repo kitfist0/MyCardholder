@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.setMain
 import my.cardholder.data.CardRepository
 import my.cardholder.data.model.CardAndCategory
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardListRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -71,9 +72,7 @@ class DeleteCardViewModelTest {
             viewModel.onDeleteConfirmationButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(
-                    DeleteCardDialogDirections.fromDeleteCardToCardList()
-                ),
+                BaseEvent.Navigate(CardListRoute, popUpTo = CardListRoute::class),
                 awaitItem()
             )
         }

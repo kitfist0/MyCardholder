@@ -14,6 +14,7 @@ import my.cardholder.cloud.CloudSignInAssistant
 import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.CloudProvider
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.LogoutConfirmationRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -82,9 +83,7 @@ class CloudLogoutViewModelTest {
             viewModel.onLogoutFabClicked()
 
             assertEquals(
-                BaseEvent.Navigate(
-                    CloudLogoutFragmentDirections.fromCloudLogoutToLogoutConfirmation(YANDEX_ACCOUNT_NAME)
-                ),
+                BaseEvent.Navigate(LogoutConfirmationRoute(YANDEX_ACCOUNT_NAME)),
                 awaitItem(),
             )
         }

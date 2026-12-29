@@ -2,6 +2,9 @@ package my.cardholder.ui.payment.options
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,9 +13,8 @@ import kotlinx.coroutines.launch
 import my.cardholder.BuildConfig
 import my.cardholder.data.model.PaymentOption
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
-import kotlin.random.Random
-import kotlin.time.Duration.Companion.seconds
+import my.cardholder.ui.navigation.PaymentDetailsRoute
+import my.cardholder.ui.navigation.PaymentErrorRoute
 
 @HiltViewModel
 class PaymentOptionsViewModel @Inject constructor() : BaseViewModel() {
@@ -46,9 +48,9 @@ class PaymentOptionsViewModel @Inject constructor() : BaseViewModel() {
             _state.update { it.copy(isLoading = false) }
             navigate(
                 if (Random.nextBoolean()) {
-                    PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentError("Unknown error text")
+                    PaymentErrorRoute("Unknown error text")
                 } else {
-                    PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentDetails()
+                    PaymentDetailsRoute
                 }
             )
         }

@@ -24,6 +24,11 @@ import my.cardholder.data.model.Category
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.shortcut.CardShortcutManager
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardCommentRoute
+import my.cardholder.ui.navigation.CardContentRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardZoomRoute
+import my.cardholder.ui.navigation.DeleteCardRoute
 import my.cardholder.util.Text
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -123,7 +128,7 @@ class CardDisplayViewModelTest {
             viewModel.onDeleteButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToDeleteCard(CARD_ID)),
+                BaseEvent.Navigate(DeleteCardRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -137,7 +142,7 @@ class CardDisplayViewModelTest {
             viewModel.onBarcodeImageClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardZoom(CARD_ID)),
+                BaseEvent.Navigate(CardZoomRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -151,7 +156,7 @@ class CardDisplayViewModelTest {
             viewModel.onCardContentLongClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardContent(CARD_ID)),
+                BaseEvent.Navigate(CardContentRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -165,7 +170,7 @@ class CardDisplayViewModelTest {
             viewModel.onCardCommentLongClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardComment(CARD_ID)),
+                BaseEvent.Navigate(CardCommentRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -179,7 +184,7 @@ class CardDisplayViewModelTest {
             viewModel.onEditFabClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(CARD_ID)),
+                BaseEvent.Navigate(CardEditRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -243,7 +248,7 @@ class CardDisplayViewModelTest {
     fun `card added manually opens its editing`() = runTest {
         createViewModel(SavedStateHandle(mapOf("cardId" to CARD_ID, "openCardEdit" to true))).baseEvents.test {
             assertEquals(
-                BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(CARD_ID)),
+                BaseEvent.Navigate(CardEditRoute(CARD_ID)),
                 awaitItem(),
             )
         }

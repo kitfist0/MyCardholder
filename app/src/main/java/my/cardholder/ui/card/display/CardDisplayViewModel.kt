@@ -16,7 +16,12 @@ import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.shortcut.CardShortcutManager
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardCommentRoute
+import my.cardholder.ui.navigation.CardContentRoute
 import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardZoomRoute
+import my.cardholder.ui.navigation.DeleteCardRoute
 import my.cardholder.ui.navigation.argument
 import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
@@ -44,7 +49,7 @@ class CardDisplayViewModel @Inject constructor(
         // after the app process is recreated
         if (savedStateHandle.argument(CardDisplayRoute::openCardEdit, false) && savedStateHandle.get<Boolean>(CARD_EDIT_OPENED_KEY) != true) {
             savedStateHandle[CARD_EDIT_OPENED_KEY] = true
-            navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(cardId))
+            navigate(CardEditRoute(cardId))
         }
         cardRepository.getCardAndCategory(cardId)
             .onEach { cardAndCategory ->
@@ -89,7 +94,7 @@ class CardDisplayViewModel @Inject constructor(
     }
 
     fun onBarcodeImageClicked() {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardZoom(cardId))
+        navigate(CardZoomRoute(cardId))
     }
 
     fun onShareButtonClicked() {
@@ -103,20 +108,20 @@ class CardDisplayViewModel @Inject constructor(
     }
 
     fun onDeleteButtonClicked() {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToDeleteCard(cardId))
+        navigate(DeleteCardRoute(cardId))
     }
 
     fun onCardContentLongClicked() {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardContent(cardId))
+        navigate(CardContentRoute(cardId))
     }
 
     fun onCardCommentLongClicked() {
-        navigate(CardDisplayFragmentDirections.fromCardDisplayToCardComment(cardId))
+        navigate(CardCommentRoute(cardId))
     }
 
     fun onEditFabClicked() {
         if (state.value is CardDisplayState.Success) {
-            navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(cardId))
+            navigate(CardEditRoute(cardId))
         }
     }
 

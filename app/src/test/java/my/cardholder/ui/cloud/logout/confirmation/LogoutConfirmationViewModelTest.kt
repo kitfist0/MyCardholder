@@ -17,6 +17,7 @@ import my.cardholder.cloud.CloudSignInAssistant
 import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.CloudProvider
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.SettingsRoute
 import my.cardholder.util.Text
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -63,7 +64,7 @@ class LogoutConfirmationViewModelTest {
             viewModel.onLogoutButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(LogoutConfirmationDialogDirections.fromLogoutConfirmationToSettings()),
+                BaseEvent.Navigate(SettingsRoute, popUpTo = SettingsRoute::class),
                 awaitItem()
             )
         }
@@ -80,7 +81,7 @@ class LogoutConfirmationViewModelTest {
             viewModel.onLogoutButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(LogoutConfirmationDialogDirections.fromLogoutConfirmationToSettings()),
+                BaseEvent.Navigate(SettingsRoute, popUpTo = SettingsRoute::class),
                 awaitItem()
             )
         }

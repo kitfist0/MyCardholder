@@ -25,6 +25,8 @@ import my.cardholder.data.model.CardAndCategory
 import my.cardholder.data.model.LogoSuggestion
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardCommentRoute
+import my.cardholder.ui.navigation.CardContentRoute
 import my.cardholder.util.ImageUrlValidator
 import my.cardholder.util.NetworkChecker
 import org.junit.After
@@ -279,7 +281,7 @@ class CardEditViewModelTest {
             viewModel.onCardContentClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardEditFragmentDirections.fromCardEditToCardContent(CARD_ID)),
+                BaseEvent.Navigate(CardContentRoute(CARD_ID)),
                 awaitItem(),
             )
         }
@@ -293,7 +295,7 @@ class CardEditViewModelTest {
             viewModel.onCardCommentClicked()
 
             assertEquals(
-                BaseEvent.Navigate(CardEditFragmentDirections.fromCardEditToCardComment(CARD_ID)),
+                BaseEvent.Navigate(CardCommentRoute(CARD_ID)),
                 awaitItem(),
             )
         }

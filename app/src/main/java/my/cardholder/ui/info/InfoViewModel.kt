@@ -1,11 +1,12 @@
 package my.cardholder.ui.info
 
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import my.cardholder.BuildConfig
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.SpecsRoute
 
 @HiltViewModel
 class InfoViewModel @Inject constructor() : BaseViewModel() {
@@ -16,7 +17,7 @@ class InfoViewModel @Inject constructor() : BaseViewModel() {
     val dialogTitle = _dialogTitle.asStateFlow()
 
     fun onSupportedFormatsButtonClicked() {
-        navigate(InfoDialogDirections.fromInfoToSpecs())
+        navigate(SpecsRoute)
     }
 
     fun onPrivacyPolicyButtonClicked() {

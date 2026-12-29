@@ -12,6 +12,8 @@ import kotlinx.coroutines.test.setMain
 import my.cardholder.BuildConfig
 import my.cardholder.data.model.PaymentOption
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.PaymentDetailsRoute
+import my.cardholder.ui.navigation.PaymentErrorRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,8 +76,8 @@ class PaymentOptionsViewModelTest {
 
             val event = awaitItem() as BaseEvent.Navigate
             assertTrue(
-                event.direction == PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentDetails() ||
-                    event.direction == PaymentOptionsFragmentDirections.fromPaymentOptionsToPaymentError("Unknown error text")
+                event.route == PaymentDetailsRoute ||
+                    event.route == PaymentErrorRoute("Unknown error text")
             )
             assertFalse(viewModel.state.value.isLoading)
         }

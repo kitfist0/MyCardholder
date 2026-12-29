@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import my.cardholder.data.CategoryRepository
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CategoryListRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -55,9 +56,7 @@ class DeleteCategoryViewModelTest {
             viewModel.onDeleteConfirmationButtonClicked()
 
             assertEquals(
-                BaseEvent.Navigate(
-                    DeleteCategoryDialogDirections.fromDeleteCategoryToCategoryList()
-                ),
+                BaseEvent.Navigate(CategoryListRoute, popUpTo = CategoryListRoute::class),
                 awaitItem()
             )
         }

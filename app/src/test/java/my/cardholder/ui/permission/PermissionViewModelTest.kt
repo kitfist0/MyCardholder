@@ -22,6 +22,11 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CardScanRoute
+import my.cardholder.ui.navigation.PermissionRoute
 import my.cardholder.util.CameraPermissionHelper
 import my.cardholder.util.Text
 import org.junit.After
@@ -86,7 +91,7 @@ class PermissionViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onResume()
 
-            assertEquals(BaseEvent.Navigate(PermissionFragmentDirections.fromPermissionToCardScan()), awaitItem())
+            assertEquals(BaseEvent.Navigate(CardScanRoute(), popUpTo = CardListRoute::class), awaitItem())
         }
     }
 
@@ -99,7 +104,7 @@ class PermissionViewModelTest {
             viewModel.onResume()
 
             assertEquals(
-                BaseEvent.Navigate(PermissionFragmentDirections.fromPermissionToCardScanForCard(CARD_ID)),
+                BaseEvent.Navigate(CardScanRoute(CARD_ID), popUpTo = PermissionRoute::class, isPopUpToInclusive = true),
                 awaitItem(),
             )
         }
@@ -153,7 +158,7 @@ class PermissionViewModelTest {
             fileScanResults.send(ScanResult.Success(CONTENT, FORMAT))
 
             assertEquals(
-                BaseEvent.Navigate(PermissionFragmentDirections.fromPermissionToCardDisplay(NEW_CARD_ID)),
+                BaseEvent.Navigate(CardDisplayRoute(NEW_CARD_ID), popUpTo = CardListRoute::class),
                 awaitItem(),
             )
         }
@@ -167,7 +172,7 @@ class PermissionViewModelTest {
             fileScanResults.send(ScanResult.Success(CONTENT, FORMAT))
 
             assertEquals(
-                BaseEvent.Navigate(PermissionFragmentDirections.fromPermissionToCardEdit(CARD_ID)),
+                BaseEvent.Navigate(CardEditRoute(CARD_ID), popUpTo = CardEditRoute::class, isPopUpToInclusive = true),
                 awaitItem(),
             )
             coVerify { cardRepository.updateCardContentAndFormat(CARD_ID, CONTENT, FORMAT) }

@@ -5,6 +5,7 @@ import app.cash.turbine.test
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
+import java.io.ByteArrayInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ import my.cardholder.data.model.BackupError
 import my.cardholder.data.model.BackupOperationType
 import my.cardholder.data.model.BackupResult
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CloudLoginRoute
 import my.cardholder.util.Text
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -27,7 +29,6 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import java.io.ByteArrayInputStream
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CardBackupViewModelTest {
@@ -195,7 +196,7 @@ class CardBackupViewModelTest {
         viewModel.baseEvents.test {
             viewModel.onSyncCardsButtonClicked()
 
-            assertEquals(BaseEvent.Navigate(CardBackupDialogDirections.fromCardBackupToCloudLogin()), awaitItem())
+            assertEquals(BaseEvent.Navigate(CloudLoginRoute), awaitItem())
         }
     }
 

@@ -22,7 +22,11 @@ import my.cardholder.data.model.Category
 import my.cardholder.data.model.LogoSuggestion
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardCommentRoute
+import my.cardholder.ui.navigation.CardContentRoute
 import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardLogoRoute
+import my.cardholder.ui.navigation.CardScanRoute
 import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.ImageUrlValidator
 import my.cardholder.util.NetworkChecker
@@ -157,11 +161,11 @@ class CardEditViewModel @Inject constructor(
     }
 
     fun onCardContentClicked() {
-        navigate(CardEditFragmentDirections.fromCardEditToCardContent(cardId))
+        navigate(CardContentRoute(cardId))
     }
 
     fun onCardContentScanIconClicked() {
-        navigate(CardEditFragmentDirections.fromCardEditToCardScan(cardId))
+        navigate(CardScanRoute(cardId))
     }
 
     /** [categoryName] is null when the card is left without a category */
@@ -183,11 +187,11 @@ class CardEditViewModel @Inject constructor(
     }
 
     fun onCardCommentClicked() {
-        navigate(CardEditFragmentDirections.fromCardEditToCardComment(cardId))
+        navigate(CardCommentRoute(cardId))
     }
 
     fun onCardLogoHelpIconClicked() {
-        navigate(CardEditFragmentDirections.fromCardEditToCardLogo())
+        navigate(CardLogoRoute)
     }
 
     fun onCardLogoChanged(changedLogo: String?) {

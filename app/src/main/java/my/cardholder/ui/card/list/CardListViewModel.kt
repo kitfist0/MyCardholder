@@ -2,6 +2,7 @@ package my.cardholder.ui.card.list
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -10,7 +11,9 @@ import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.data.SettingsRepository
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.CardBackupRoute
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardSearchRoute
 
 @HiltViewModel
 class CardListViewModel @Inject constructor(
@@ -56,14 +59,14 @@ class CardListViewModel @Inject constructor(
     }
 
     fun onCardClicked(cardId: Long) {
-        navigate(CardListFragmentDirections.fromCardListToCardDisplay(cardId))
+        navigate(CardDisplayRoute(cardId))
     }
 
     fun onImportCardsFabClicked() {
-        navigate(CardListFragmentDirections.fromCardListToCardBackup(showOnlyImportButtons = true))
+        navigate(CardBackupRoute(showOnlyImportButtons = true))
     }
 
     fun onSearchFabClicked() {
-        navigate(CardListFragmentDirections.fromCardListToCardSearch())
+        navigate(CardSearchRoute)
     }
 }

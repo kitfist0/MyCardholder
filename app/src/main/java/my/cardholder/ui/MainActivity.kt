@@ -4,13 +4,13 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.bundleOf
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import androidx.core.view.isVisible
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.ui.setupWithNavController
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
 import my.cardholder.R
@@ -20,6 +20,12 @@ import my.cardholder.data.model.AppTheme
 import my.cardholder.data.model.Card
 import my.cardholder.shortcut.CardShortcutManager
 import my.cardholder.theme.DynamicColorsManager
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CardScanRoute
+import my.cardholder.ui.navigation.PermissionRoute
+import my.cardholder.ui.navigation.SettingsRoute
+import my.cardholder.ui.navigation.createAppNavGraph
 import my.cardholder.util.ext.collectWhenStarted
 import javax.inject.Inject
 
@@ -32,11 +38,11 @@ class MainActivity : BillingActivity() {
         const val NO_CARD_ID = -1L
     }
 
-    private val destinationIdsWithBottomNav = setOf(
-        R.id.permission_fragment,
-        R.id.card_scan_fragment,
-        R.id.card_list_fragment,
-        R.id.settings_fragment,
+    /** The top-level screens of the bottom navigation items */
+    private val bottomNavRoutes = mapOf(
+        R.id.main_bottom_nav_scan to CardScanRoute(),
+        R.id.main_bottom_nav_cards to CardListRoute,
+        R.id.main_bottom_nav_settings to SettingsRoute,
     )
 
     @Inject
@@ -63,15 +69,24 @@ class MainActivity : BillingActivity() {
 
         with(binding) {
             val navController = mainNavHost.getFragment<NavHostFragment>().navController
+            // Restores the back stack on recreation
+            navController.graph = navController.createAppNavGraph()
             this@MainActivity.navController = navController
             bottomNavView = mainBottomNavView
-            mainBottomNavView.setupWithNavController(navController)
+            mainBottomNavView.setOnItemSelectedListener { item ->
+                bottomNavRoutes[item.itemId]?.let { route -> navController.navigateToTopLevel(route) }
+                true
+            }
             navController.addOnDestinationChangedListener { _, destination, arguments ->
+                val itemId = bottomNavRoutes.entries
+                    .firstOrNull { (_, route) -> destination.hasRoute(route::class) }
+                    ?.key
+                itemId?.let { mainBottomNavView.menu.findItem(it).isChecked = true }
                 // Scan screens opened from card editing (with a cardId) are not top-level screens.
                 val isScanningForExistingCard =
                     (arguments?.getLong("cardId", Card.NEW_CARD_ID) ?: Card.NEW_CARD_ID) != Card.NEW_CARD_ID
-                mainBottomNavView.isVisible =
-                    destinationIdsWithBottomNav.contains(destination.id) && !isScanningForExistingCard
+                val isTopLevel = itemId != null || destination.hasRoute(PermissionRoute::class)
+                mainBottomNavView.isVisible = isTopLevel && !isScanningForExistingCard
             }
         }
         // On recreation (e.g. rotation) the launch intent is still set, but the nav state is already restored.
@@ -119,13 +134,31 @@ class MainActivity : BillingActivity() {
 
     private fun handleShortcutIntent(intent: Intent) {
         if (intent.action == CardShortcutManager.ACTION_SCAN_CARD) {
-            // Selecting the tab goes through the same NavigationUI path as a tap on it.
-            bottomNavView?.selectedItemId = R.id.card_scan_fragment
+            // Selecting the tab goes through the same path as a tap on it.
+            bottomNavView?.selectedItemId = R.id.main_bottom_nav_scan
             return
         }
         val cardId = intent.getLongExtra(CardShortcutManager.EXTRA_CARD_ID, NO_CARD_ID)
         if (cardId == NO_CARD_ID) return
-        navController?.navigate(R.id.card_display_fragment, bundleOf("cardId" to cardId))
+        navController?.navigate(CardDisplayRoute(cardId))
+    }
+
+    /**
+     * Opens a top-level screen as a tap on a bottom navigation item does: keeps the state of the
+     * screens opened from the previous item, and restores those of this one.
+     */
+    private fun NavController.navigateToTopLevel(route: Any) {
+        navigate(route) {
+            popUpTo(graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+            anim {
+                enter = androidx.navigation.ui.R.animator.nav_default_enter_anim
+                exit = androidx.navigation.ui.R.animator.nav_default_exit_anim
+                popEnter = androidx.navigation.ui.R.animator.nav_default_pop_enter_anim
+                popExit = androidx.navigation.ui.R.animator.nav_default_pop_exit_anim
+            }
+        }
     }
 
     private fun setAppTheme(theme: AppTheme) {

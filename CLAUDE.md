@@ -6,13 +6,14 @@
 - MVVM with unidirectional data flow (UI State + Events)
 - Jetpack Compose for the UI (migration from Fragments, XML layouts and View Binding in progress)
 - Hilt for dependency injection
-- Navigation Compose with type-safe routes (migration from Navigation Component + SafeArgs in progress)
+- Navigation Compose with type-safe routes (migration from fragment destinations in progress)
 
 ## Compose migration
 
 - New screens and dialogs are written in Compose only, no new XML layouts
 - Migrate one screen per change; until the migration ends, a screen's fragment hosts it in a ComposeView
-- Keep navigation in the XML nav graph with SafeArgs until all screens are migrated, then replace it with Navigation Compose in one change and remove the fragments
+- Navigation uses the type-safe routes of `ui/navigation/Routes.kt`; until the switch to Navigation Compose, fragments host the screens in the Kotlin DSL graph of `AppNavGraph.kt`
+- Switch to Navigation Compose in a few changes, each leaving the app working, then remove the fragments
 - Home screen widgets stay on RemoteViews
 
 ## Conventions

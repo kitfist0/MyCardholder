@@ -2,6 +2,9 @@ package my.cardholder.ui.settings
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.collections.indexOfFirst
+import kotlin.collections.toMutableList
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.BuildConfig
@@ -11,9 +14,13 @@ import my.cardholder.data.model.AppTheme
 import my.cardholder.data.model.NumOfColumns
 import my.cardholder.theme.DynamicColorsManager
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
-import kotlin.collections.indexOfFirst
-import kotlin.collections.toMutableList
+import my.cardholder.ui.navigation.CardBackupRoute
+import my.cardholder.ui.navigation.CategoryListRoute
+import my.cardholder.ui.navigation.CloudLoginRoute
+import my.cardholder.ui.navigation.CloudLogoutRoute
+import my.cardholder.ui.navigation.CoffeeRoute
+import my.cardholder.ui.navigation.InfoRoute
+import my.cardholder.ui.navigation.PaymentOptionsRoute
 
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
@@ -135,9 +142,9 @@ class SettingsViewModel @Inject constructor(
         collapseItems()
         viewModelScope.launch {
             if (settingsRepository.cloudSyncEnabled.first()) {
-                navigate(SettingsFragmentDirections.fromSettingsToCloudLogout())
+                navigate(CloudLogoutRoute)
             } else {
-                navigate(SettingsFragmentDirections.fromSettingsToCloudLogin())
+                navigate(CloudLoginRoute)
             }
         }
     }
@@ -158,19 +165,19 @@ class SettingsViewModel @Inject constructor(
     private fun openScreenOf(settingId: SettingId) {
         when (settingId) {
             SettingId.CATEGORIES ->
-                navigate(SettingsFragmentDirections.fromSettingsToCategoryList())
+                navigate(CategoryListRoute)
 
             SettingId.BACKUP ->
-                navigate(SettingsFragmentDirections.fromSettingsToCardBackup())
+                navigate(CardBackupRoute())
 
             SettingId.SUPPORT ->
-                navigate(SettingsFragmentDirections.fromSettingsToPaymentOptions())
+                navigate(PaymentOptionsRoute)
 
             SettingId.COFFEE ->
-                navigate(SettingsFragmentDirections.fromSettingsToCoffee())
+                navigate(CoffeeRoute)
 
             SettingId.ABOUT ->
-                navigate(SettingsFragmentDirections.fromSettingsToInfo())
+                navigate(InfoRoute)
 
             else -> {
             }

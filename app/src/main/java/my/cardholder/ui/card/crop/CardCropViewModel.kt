@@ -16,6 +16,9 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.ui.base.BaseViewModel
 import my.cardholder.ui.navigation.CardCropRoute
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
 import my.cardholder.ui.navigation.argument
 import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
@@ -46,14 +49,14 @@ class CardCropViewModel @Inject constructor(
                 when (scanResult) {
                     is ScanResult.Success -> if (cardId != Card.NEW_CARD_ID) {
                         cardRepository.updateCardContentAndFormat(cardId, scanResult.content, scanResult.format)
-                        navigate(CardCropFragmentDirections.fromCardCropToCardEdit(cardId))
+                        navigate(CardEditRoute(cardId), popUpTo = CardEditRoute::class, isPopUpToInclusive = true)
                     } else {
                         val cardId = cardRepository.insertNewCard(
                             content = scanResult.content,
                             format = scanResult.format,
                             color = scanResult.color,
                         )
-                        navigate(CardCropFragmentDirections.fromCardCropToCardDisplay(cardId))
+                        navigate(CardDisplayRoute(cardId), popUpTo = CardListRoute::class)
                     }
                     is ScanResult.Failure -> {
                         setSelectionState()

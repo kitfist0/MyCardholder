@@ -21,6 +21,9 @@ import my.cardholder.data.model.Category
 import my.cardholder.data.model.CategoryAndCards
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardListRoute
+import my.cardholder.ui.navigation.CategoryListRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -157,7 +160,7 @@ class CardSearchViewModelTest {
             viewModel.onHeaderItemClicked()
             advanceUntilIdle()
 
-            assertEquals(BaseEvent.Navigate(CardSearchFragmentDirections.fromCardSearchToCategoryList()), awaitItem())
+            assertEquals(BaseEvent.Navigate(CategoryListRoute, popUpTo = CardListRoute::class), awaitItem())
         }
     }
 
@@ -170,7 +173,7 @@ class CardSearchViewModelTest {
             advanceUntilIdle()
 
             assertEquals(
-                BaseEvent.Navigate(CardSearchFragmentDirections.fromCardSearchToCardDisplay(card.id)),
+                BaseEvent.Navigate(CardDisplayRoute(card.id), popUpTo = CardListRoute::class),
                 awaitItem(),
             )
         }

@@ -27,7 +27,6 @@
     <string name="card_backup_dialog_operation_failed_with_details_error_message">L\'opération a échoué : %s</string>
     <string name="card_backup_dialog_import_progress_title">S\'il vous plaît, attendez. Importation en cours</string>
     <string name="card_backup_dialog_import_title">Importer des cartes</string>
-    <string name="card_backup_dialog_label">Sauvegarde</string>
     <string name="card_backup_dialog_operation_canceled_message">Opération annulée</string>
     <string name="card_backup_dialog_sync_cards_button_text">Synchroniser les cartes avec le cloud</string>
     <!--endregion-->
@@ -40,12 +39,10 @@
     <!--region CardContent-->
     <string name="card_content_empty_text_error_message">Texte vide</string>
     <string name="card_content_hint">Texte</string>
-    <string name="card_content_label">Contenu de la carte</string>
     <string name="card_content_title">Modification du texte de la carte</string>
     <!--endregion-->
 
     <!--region CardCrop-->
-    <string name="card_crop_label">Recadrer l\'image</string>
     <string name="card_crop_fab_title">Recadrer</string>
     <!--endregion-->
 
@@ -53,7 +50,6 @@
     <string name="card_display_delete_menu_button_text">Supprimer</string>
     <string name="card_display_edit_fab_title">Modifier</string>
     <string name="card_display_explanation_message">Cliquez sur le code-barres pour l\'afficher en plein écran avec une luminosité maximale</string>
-    <string name="card_display_label">Affichage de la carte</string>
     <string name="card_display_no_category">Aucune catégorie</string>
     <string name="card_display_share_menu_button_text">Partager</string>
     <string name="card_display_shortcut_menu_button_text">Ajouter à l\'écran d\'accueil</string>
@@ -69,7 +65,6 @@
     <string name="card_edit_content_hint">Texte</string>
     <string name="card_edit_invalid_image_link_error_message">Lien d\'image invalide !</string>
     <string name="card_edit_invalid_value_error_message">La valeur n\'est pas valide pour le type de code-barres sélectionné</string>
-    <string name="card_edit_label">Modifier</string>
     <string name="card_edit_logo_helper_text">Vous pouvez coller le lien vers l\'image ou simplement saisir l\'adresse du site Web ici ☝</string>
     <string name="card_edit_logo_hint">Logo</string>
     <string name="card_edit_name_hint">Nom</string>
@@ -108,7 +103,6 @@
     <!--endregion-->
 
     <!--region CardZoom-->
-    <string name="card_zoom_label">Zoom</string>
     <string name="card_zoom_menu_button_text">Fermer</string>
     <!--endregion-->
 
@@ -116,7 +110,6 @@
     <string name="category_edit_category_name_hint">Nom</string>
     <string name="category_edit_category_toolbar_title">Catégorie de carte</string>
     <string name="category_edit_delete_menu_item_title">Supprimer la catégorie</string>
-    <string name="category_edit_label">Catégorie de carte</string>
     <string name="category_edit_name_is_empty_error_message">Le nom est vide</string>
     <string name="category_edit_name_is_forbidden_error_message">Le nom est interdit</string>
     <string name="category_edit_name_is_long_error_message">La longueur du nom ne doit pas dépasser %s caractères</string>
@@ -148,25 +141,21 @@
     <!--endregion-->
 
     <!--region Coffee-->
-    <string name="coffee_dialog_label">Café</string>
     <string name="coffee_dialog_title">Soutenez cette application en achetant du café pour les développeurs</string>
     <!--endregion-->
 
     <!--region DeleteCard-->
     <string name="delete_card_dialog_button_text">Supprimer définitivement</string>
-    <string name="delete_card_dialog_label">Supprimer</string>
     <string name="delete_card_dialog_title">Supprimer? La carte \"%s\" sera définitivement supprimée</string>
     <!--endregion-->
 
     <!--region DeleteCategory-->
     <string name="delete_category_dialog_button_text">Supprimer définitivement</string>
-    <string name="delete_category_dialog_label">Supprimer</string>
     <string name="delete_category_dialog_title">Supprimer? La catégorie \"%s\" sera définitivement supprimée</string>
     <!--endregion-->
 
     <!--region Info-->
     <string name="info_dialog_copyright_button_text">Droits d\'auteur</string>
-    <string name="info_dialog_label">Info</string>
     <string name="info_dialog_policy_button_text">Politique de confidentialité</string>
     <string name="info_dialog_source_code_button_text">Code source</string>
     <string name="info_dialog_supported_formats_button_text">Formats pris en charge</string>
@@ -234,7 +223,6 @@
     <!--region Specs-->
     <string name="specs_barcode_length_text">Longueur: %s</string>
     <string name="specs_barcode_valid_characters_text">Caractères valides: %s</string>
-    <string name="specs_label">Spécifications</string>
     <string name="specs_toolbar_title">Formats pris en charge</string>
     <string name="specs_group_linear">Linéaires (1D)</string>
     <string name="specs_group_two_dimensional">Bidimensionnels (2D)</string>

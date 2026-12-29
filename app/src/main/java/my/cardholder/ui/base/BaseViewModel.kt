@@ -2,17 +2,21 @@ package my.cardholder.ui.base
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.NavDirections
-import androidx.navigation.Navigator
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import my.cardholder.util.Text
+import kotlin.reflect.KClass
 
 sealed interface BaseEvent {
+    /**
+     * Opens the screen of [route]. With [popUpTo], the screens above the last one of that route
+     * are closed first, and that one too if [isPopUpToInclusive].
+     */
     data class Navigate(
-        val direction: NavDirections,
-        val extras: Navigator.Extras? = null,
+        val route: Any,
+        val popUpTo: KClass<*>? = null,
+        val isPopUpToInclusive: Boolean = false,
     ) : BaseEvent
 
     data object NavigateUp : BaseEvent
@@ -46,8 +50,8 @@ abstract class BaseViewModel : ViewModel() {
     private val eventChannel = Channel<BaseEvent>()
     val baseEvents = eventChannel.receiveAsFlow()
 
-    protected fun navigate(direction: NavDirections, extras: Navigator.Extras? = null) {
-        sendEvent(BaseEvent.Navigate(direction, extras))
+    protected fun navigate(route: Any, popUpTo: KClass<*>? = null, isPopUpToInclusive: Boolean = false) {
+        sendEvent(BaseEvent.Navigate(route, popUpTo, isPopUpToInclusive))
     }
 
     protected fun navigateUp() {

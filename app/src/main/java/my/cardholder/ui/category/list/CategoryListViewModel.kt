@@ -2,11 +2,12 @@ package my.cardholder.ui.category.list
 
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import my.cardholder.data.CategoryRepository
 import my.cardholder.data.model.Category
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.CategoryEditRoute
 
 @HiltViewModel
 class CategoryListViewModel @Inject constructor(
@@ -36,10 +37,10 @@ class CategoryListViewModel @Inject constructor(
     }
 
     fun onCategoryListItemClicked(categoryListItem: CategoryListItem) {
-        navigate(CategoryListFragmentDirections.fromCategoryListToCategoryEdit(categoryListItem.categoryId))
+        navigate(CategoryEditRoute(categoryListItem.categoryId))
     }
 
     fun onAddCategoryFabClicked() {
-        navigate(CategoryListFragmentDirections.fromCategoryListToCategoryEdit(Category.NEW_CATEGORY_ID))
+        navigate(CategoryEditRoute(Category.NEW_CATEGORY_ID))
     }
 }

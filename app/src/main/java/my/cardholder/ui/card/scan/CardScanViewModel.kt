@@ -21,7 +21,12 @@ import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardCropRoute
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
 import my.cardholder.ui.navigation.CardScanRoute
+import my.cardholder.ui.navigation.PermissionRoute
 import my.cardholder.ui.navigation.argument
 import my.cardholder.util.CameraPermissionHelper
 
@@ -75,13 +80,11 @@ class CardScanViewModel @Inject constructor(
             .launchIn(viewModelScope)
 
         if (!cameraPermissionHelper.isPermissionGranted()) {
-            navigate(
-                if (isScanningForExistingCard) {
-                    CardScanFragmentDirections.fromCardScanToPermissionForCard(cardId)
-                } else {
-                    CardScanFragmentDirections.fromCardScanToPermission()
-                }
-            )
+            if (isScanningForExistingCard) {
+                navigate(PermissionRoute(cardId), popUpTo = CardScanRoute::class, isPopUpToInclusive = true)
+            } else {
+                navigate(PermissionRoute(), popUpTo = CardListRoute::class)
+            }
         }
     }
 
@@ -95,14 +98,14 @@ class CardScanViewModel @Inject constructor(
                 _state.update { it.copy(preliminaryScanResult = null) }
                 if (isScanningForExistingCard) {
                     cardRepository.updateCardContentAndFormat(cardId, scanResult.content, scanResult.format)
-                    navigate(CardScanFragmentDirections.fromCardScanToCardEdit(cardId))
+                    navigate(CardEditRoute(cardId), popUpTo = CardEditRoute::class, isPopUpToInclusive = true)
                 } else {
                     val cardId = cardRepository.insertNewCard(
                         content = scanResult.content,
                         format = scanResult.format,
                         color = scanResult.color,
                     )
-                    navigate(CardScanFragmentDirections.fromCardScanToCardDisplay(cardId))
+                    navigate(CardDisplayRoute(cardId), popUpTo = CardListRoute::class)
                 }
             }
         }
@@ -110,13 +113,11 @@ class CardScanViewModel @Inject constructor(
 
     fun onBarcodeFileSelectionRequestResult(uri: String?) {
         uri ?: return
-        navigate(
-            if (isScanningForExistingCard) {
-                CardScanFragmentDirections.fromCardScanToCardCropForCard(imageUri = uri, cardId = cardId)
-            } else {
-                CardScanFragmentDirections.fromCardScanToCardCrop(uri)
-            }
-        )
+        if (isScanningForExistingCard) {
+            navigate(CardCropRoute(imageUri = uri, cardId = cardId))
+        } else {
+            navigate(CardCropRoute(imageUri = uri), popUpTo = CardListRoute::class)
+        }
     }
 
     fun onBarcodeFileSelectionRequestLaunched() {
@@ -131,7 +132,7 @@ class CardScanViewModel @Inject constructor(
         viewModelScope.launch {
             val cardId = cardRepository.insertNewCard()
             // The new card is empty, so it is edited right away, and then shown
-            navigate(CardScanFragmentDirections.fromCardScanToCardDisplay(cardId, openCardEdit = true))
+            navigate(CardDisplayRoute(cardId, openCardEdit = true), popUpTo = CardListRoute::class)
         }
     }
 }

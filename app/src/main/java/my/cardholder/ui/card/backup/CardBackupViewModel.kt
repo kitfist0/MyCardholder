@@ -21,6 +21,7 @@ import my.cardholder.data.model.BackupResult
 import my.cardholder.ui.base.BaseViewModel
 import my.cardholder.ui.card.backup.CardBackupState.Companion.currentlyInProgress
 import my.cardholder.ui.navigation.CardBackupRoute
+import my.cardholder.ui.navigation.CloudLoginRoute
 import my.cardholder.ui.navigation.argument
 import my.cardholder.util.Text
 
@@ -94,7 +95,7 @@ class CardBackupViewModel @Inject constructor(
     }
 
     fun onSyncCardsButtonClicked() {
-        navigate(CardBackupDialogDirections.fromCardBackupToCloudLogin())
+        navigate(CloudLoginRoute)
     }
 
     fun onBackupFileImportLaunched() {

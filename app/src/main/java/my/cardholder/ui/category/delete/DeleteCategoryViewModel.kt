@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.data.CategoryRepository
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CategoryListRoute
 import my.cardholder.ui.navigation.DeleteCategoryRoute
 import my.cardholder.ui.navigation.requireArgument
 
@@ -35,7 +36,7 @@ class DeleteCategoryViewModel @Inject constructor(
     fun onDeleteConfirmationButtonClicked() {
         viewModelScope.launch {
             categoryRepository.deleteCategoryById(categoryId)
-            navigate(DeleteCategoryDialogDirections.fromDeleteCategoryToCategoryList())
+            navigate(CategoryListRoute, popUpTo = CategoryListRoute::class)
         }
     }
 }

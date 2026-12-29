@@ -15,6 +15,7 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.Category
 import my.cardholder.data.model.CategoryAndCards
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CategoryEditRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -92,7 +93,7 @@ class CategoryListViewModelTest {
             )
 
             assertEquals(
-                BaseEvent.Navigate(CategoryListFragmentDirections.fromCategoryListToCategoryEdit(5L)),
+                BaseEvent.Navigate(CategoryEditRoute(5L)),
                 awaitItem()
             )
         }
@@ -106,9 +107,7 @@ class CategoryListViewModelTest {
             viewModel.onAddCategoryFabClicked()
 
             assertEquals(
-                BaseEvent.Navigate(
-                    CategoryListFragmentDirections.fromCategoryListToCategoryEdit(Category.NEW_CATEGORY_ID)
-                ),
+                BaseEvent.Navigate(CategoryEditRoute(Category.NEW_CATEGORY_ID)),
                 awaitItem()
             )
         }

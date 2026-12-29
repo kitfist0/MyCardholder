@@ -27,7 +27,6 @@
     <string name="card_backup_dialog_operation_failed_with_details_error_message">Vorgang fehlgeschlagen: %s</string>
     <string name="card_backup_dialog_import_progress_title">Warten Sie mal. Import läuft</string>
     <string name="card_backup_dialog_import_title">Karten importieren</string>
-    <string name="card_backup_dialog_label">Kartensicherung</string>
     <string name="card_backup_dialog_operation_canceled_message">Vorgang abgebrochen</string>
     <string name="card_backup_dialog_sync_cards_button_text">Karten mit der Cloud synchronisieren</string>
     <!--endregion-->
@@ -40,12 +39,10 @@
     <!--region CardContent-->
     <string name="card_content_empty_text_error_message">Leerer Text</string>
     <string name="card_content_hint">Text</string>
-    <string name="card_content_label">Karteninhalt</string>
     <string name="card_content_title">Kartentext bearbeiten</string>
     <!--endregion-->
 
     <!--region CardCrop-->
-    <string name="card_crop_label">Bild zuschneiden</string>
     <string name="card_crop_fab_title">Zuschneiden</string>
     <!--endregion-->
 
@@ -53,7 +50,6 @@
     <string name="card_display_delete_menu_button_text">Löschen</string>
     <string name="card_display_edit_fab_title">Bearbeiten</string>
     <string name="card_display_explanation_message">Tippen Sie auf den Barcode, um ihn im Vollbildmodus mit maximaler Helligkeit anzuzeigen</string>
-    <string name="card_display_label">Kartenansicht</string>
     <string name="card_display_no_category">Keine Kategorie</string>
     <string name="card_display_share_menu_button_text">Teilen</string>
     <string name="card_display_shortcut_menu_button_text">Zum Startbildschirm</string>
@@ -69,7 +65,6 @@
     <string name="card_edit_content_hint">Text</string>
     <string name="card_edit_invalid_image_link_error_message">Ungültiger Bildlink!</string>
     <string name="card_edit_invalid_value_error_message">Der Wert ist für den ausgewählten Barcodetyp ungültig</string>
-    <string name="card_edit_label">Kartenbearbeitung</string>
     <string name="card_edit_logo_helper_text">Sie können den Link zum Bild einfügen oder einfach die Website-Adresse hier eingeben ☝</string>
     <string name="card_edit_logo_hint">Logo</string>
     <string name="card_edit_name_hint">Name</string>
@@ -108,7 +103,6 @@
     <!--endregion-->
 
     <!--region CardZoom-->
-    <string name="card_zoom_label">Zoom</string>
     <string name="card_zoom_menu_button_text">Schließen</string>
     <!--endregion-->
 
@@ -116,7 +110,6 @@
     <string name="category_edit_category_name_hint">Name</string>
     <string name="category_edit_category_toolbar_title">Kartenkategorie</string>
     <string name="category_edit_delete_menu_item_title">Kategorie löschen</string>
-    <string name="category_edit_label">Kartenkategorie</string>
     <string name="category_edit_name_is_empty_error_message">Name ist leer</string>
     <string name="category_edit_name_is_forbidden_error_message">Name ist verboten</string>
     <string name="category_edit_name_is_long_error_message">Die Länge des Namens darf %s Zeichen nicht überschreiten</string>
@@ -148,25 +141,21 @@
     <!--endregion-->
 
     <!--region Coffee-->
-    <string name="coffee_dialog_label">Kaffee</string>
     <string name="coffee_dialog_title">Unterstützen Sie diese App, indem Sie Kaffee für Entwickler kaufen</string>
     <!--endregion-->
 
     <!--region DeleteCard-->
     <string name="delete_card_dialog_button_text">Dauerhaft löschen</string>
-    <string name="delete_card_dialog_label">Löschen</string>
     <string name="delete_card_dialog_title">Löschen? Karte \"%s\" wird endgültig gelöscht</string>
     <!--endregion-->
 
     <!--region DeleteCategory-->
     <string name="delete_category_dialog_button_text">Dauerhaft löschen</string>
-    <string name="delete_category_dialog_label">Löschen</string>
     <string name="delete_category_dialog_title">Löschen? Kategorie \"%s\" wird endgültig gelöscht</string>
     <!--endregion-->
 
     <!--region Info-->
     <string name="info_dialog_copyright_button_text">Urheberrechte</string>
-    <string name="info_dialog_label">Info</string>
     <string name="info_dialog_policy_button_text">Datenschutz-Bestimmungen</string>
     <string name="info_dialog_source_code_button_text">Quellcode</string>
     <string name="info_dialog_supported_formats_button_text">Unterstützte Formate</string>
@@ -234,7 +223,6 @@
     <!--region Specs-->
     <string name="specs_barcode_length_text">Länge: %s</string>
     <string name="specs_barcode_valid_characters_text">Gültige Zeichen: %s</string>
-    <string name="specs_label">Spezifikationen</string>
     <string name="specs_toolbar_title">Unterstützte Formate</string>
     <string name="specs_group_linear">Linear (1D)</string>
     <string name="specs_group_two_dimensional">Zweidimensional (2D)</string>

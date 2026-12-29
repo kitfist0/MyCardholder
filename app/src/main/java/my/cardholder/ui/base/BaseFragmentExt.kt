@@ -6,21 +6,22 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
-import androidx.navigation.NavDirections
-import androidx.navigation.Navigator
 import androidx.navigation.fragment.findNavController
 import my.cardholder.util.ext.collectWhenStarted
 import my.cardholder.util.ext.textToString
 import androidx.core.net.toUri
 import my.cardholder.billing.BillingActivityInterface
+import kotlin.reflect.KClass
 
 typealias Inflate<T> = (LayoutInflater, ViewGroup?, Boolean) -> T
 
 fun Fragment.collectAndHandleBaseEvents(baseViewModel: BaseViewModel) {
+    // Called when the fragment's view is created, while its destination is the current one
+    val ownBackStackEntryId = findNavController().currentBackStackEntry?.id
     collectWhenStarted(baseViewModel.baseEvents) { event ->
         when (event) {
             is BaseEvent.Navigate ->
-                navigateSafely(event.direction, event.extras)
+                navigateSafely(event, ownBackStackEntryId)
 
             is BaseEvent.NavigateUp ->
                 findNavController().navigateUp()
@@ -59,9 +60,19 @@ fun Fragment.collectAndHandleBaseEvents(baseViewModel: BaseViewModel) {
     }
 }
 
-private fun Fragment.navigateSafely(direction: NavDirections, extras: Navigator.Extras?) {
-    findNavController().apply {
-        currentDestination?.getAction(direction.actionId) ?: return
-        extras?.let { navigate(direction, it) } ?: navigate(direction)
+/**
+ * Navigates only from the fragment's own destination: another navigation may have already left it,
+ * e.g. after a double tap.
+ */
+private fun Fragment.navigateSafely(event: BaseEvent.Navigate, ownBackStackEntryId: String?) {
+    val navController = findNavController()
+    if (navController.currentBackStackEntry?.id != ownBackStackEntryId) return
+    navController.navigate(event.route) {
+        event.popUpTo?.let { popUpToClass ->
+            @Suppress("UNCHECKED_CAST")
+            popUpTo(popUpToClass as KClass<Any>) { inclusive = event.isPopUpToInclusive }
+            // Navigating to the screen that the others are closed up to goes back to it, not to a copy of it
+            launchSingleTop = true
+        }
     }
 }

@@ -21,6 +21,9 @@ import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseEvent
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.CardListRoute
 import my.cardholder.util.Text
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -107,7 +110,7 @@ class CardCropViewModelTest {
             scanResults.send(ScanResult.Success("123", SupportedFormat.QR_CODE, "#FFFFFF"))
 
             assertEquals(
-                BaseEvent.Navigate(CardCropFragmentDirections.fromCardCropToCardDisplay(NEW_CARD_ID)),
+                BaseEvent.Navigate(CardDisplayRoute(NEW_CARD_ID), popUpTo = CardListRoute::class),
                 awaitItem(),
             )
         }
@@ -121,7 +124,7 @@ class CardCropViewModelTest {
             scanResults.send(ScanResult.Success("123", SupportedFormat.EAN_13))
 
             assertEquals(
-                BaseEvent.Navigate(CardCropFragmentDirections.fromCardCropToCardEdit(CARD_ID)),
+                BaseEvent.Navigate(CardEditRoute(CARD_ID), popUpTo = CardEditRoute::class, isPopUpToInclusive = true),
                 awaitItem(),
             )
             coVerify { cardRepository.updateCardContentAndFormat(CARD_ID, "123", SupportedFormat.EAN_13) }
