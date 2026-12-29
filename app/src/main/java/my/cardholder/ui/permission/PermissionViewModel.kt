@@ -3,6 +3,7 @@ package my.cardholder.ui.permission
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -16,9 +17,10 @@ import my.cardholder.data.ScanResultRepository
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.ScanResult
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.PermissionRoute
+import my.cardholder.ui.navigation.argument
 import my.cardholder.util.CameraPermissionHelper
 import my.cardholder.util.Text
-import javax.inject.Inject
 
 @HiltViewModel
 class PermissionViewModel @Inject constructor(
@@ -33,7 +35,7 @@ class PermissionViewModel @Inject constructor(
     }
 
     // Set when a new barcode is scanned for an existing card instead of adding a new card.
-    private val cardId = PermissionFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.argument(PermissionRoute::cardId, Card.NEW_CARD_ID)
     private val isScanningForExistingCard = cardId != Card.NEW_CARD_ID
 
     private val _state = MutableStateFlow<PermissionState>(PermissionState.Loading)

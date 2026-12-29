@@ -11,7 +11,7 @@
         android:label="@string/permission_label">
         <!-- An existing card to scan a new barcode for; 0 (Card.NEW_CARD_ID) adds a new card instead -->
         <argument
-            android:name="card_id"
+            android:name="cardId"
             android:defaultValue="0L"
             app:argType="long" />
         <action
@@ -41,11 +41,11 @@
         android:name="my.cardholder.ui.card.crop.CardCropFragment"
         android:label="@string/card_crop_label">
         <argument
-            android:name="image_uri"
+            android:name="imageUri"
             app:argType="string" />
         <!-- An existing card to scan a new barcode for; 0 (Card.NEW_CARD_ID) adds a new card instead -->
         <argument
-            android:name="card_id"
+            android:name="cardId"
             android:defaultValue="0L"
             app:argType="long" />
         <action
@@ -66,7 +66,7 @@
         android:label="@string/card_scan_label">
         <!-- An existing card to scan a new barcode for; 0 (Card.NEW_CARD_ID) adds a new card instead -->
         <argument
-            android:name="card_id"
+            android:name="cardId"
             android:defaultValue="0L"
             app:argType="long" />
         <action
@@ -135,7 +135,7 @@
         android:name="my.cardholder.ui.card.comment.CardCommentFragment"
         android:label="Comment">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
     </fragment>
 
@@ -144,7 +144,7 @@
         android:name="my.cardholder.ui.card.content.CardContentFragment"
         android:label="@string/card_content_label">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
     </fragment>
 
@@ -153,11 +153,11 @@
         android:name="my.cardholder.ui.card.display.CardDisplayFragment"
         android:label="@string/card_display_label">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
         <!-- For a card added manually, which is empty until it is edited -->
         <argument
-            android:name="open_card_edit"
+            android:name="openCardEdit"
             android:defaultValue="false"
             app:argType="boolean" />
         <action
@@ -182,7 +182,7 @@
         android:name="my.cardholder.ui.card.edit.CardEditFragment"
         android:label="@string/card_edit_label">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
         <action
             android:id="@+id/from_card_edit_to_card_comment"
@@ -208,7 +208,7 @@
         android:name="my.cardholder.ui.card.zoom.CardZoomFragment"
         android:label="@string/card_zoom_label">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
     </fragment>
 
@@ -226,7 +226,7 @@
         android:name="my.cardholder.ui.category.edit.CategoryEditFragment"
         android:label="@string/category_edit_label">
         <argument
-            android:name="category_id"
+            android:name="categoryId"
             app:argType="long" />
         <action
             android:id="@+id/from_category_edit_to_delete_category"
@@ -238,7 +238,7 @@
         android:name="my.cardholder.ui.category.delete.DeleteCategoryDialog"
         android:label="@string/delete_category_dialog_label">
         <argument
-            android:name="category_id"
+            android:name="categoryId"
             app:argType="long" />
         <action
             android:id="@+id/from_delete_category_to_category_list"
@@ -252,7 +252,7 @@
         android:name="my.cardholder.ui.card.delete.DeleteCardDialog"
         android:label="@string/delete_card_dialog_label">
         <argument
-            android:name="card_id"
+            android:name="cardId"
             app:argType="long" />
         <action
             android:id="@+id/from_delete_card_to_card_list"
@@ -271,7 +271,7 @@
         android:name="my.cardholder.ui.payment.error.PaymentErrorFragment"
         android:label="PaymentError">
         <argument
-            android:name="error_text"
+            android:name="errorText"
             app:argType="string" />
     </fragment>
 
@@ -337,7 +337,7 @@
         android:name="my.cardholder.ui.cloud.logout.confirmation.LogoutConfirmationDialog"
         android:label="LogoutConfirmation">
         <argument
-            android:name="account_name"
+            android:name="accountName"
             app:argType="string" />
         <action
             android:id="@+id/from_logout_confirmation_to_settings"
@@ -370,7 +370,7 @@
         android:name="my.cardholder.ui.card.backup.CardBackupDialog"
         android:label="@string/card_backup_dialog_label">
         <argument
-            android:name="show_only_import_buttons"
+            android:name="showOnlyImportButtons"
             android:defaultValue="false"
             app:argType="boolean" />
         <action

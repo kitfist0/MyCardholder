@@ -164,7 +164,7 @@ class CardCropViewModelTest {
     )
 
     private fun createViewModel(cardId: Long = Card.NEW_CARD_ID) = CardCropViewModel(
-        SavedStateHandle(mapOf("image_uri" to IMAGE_URI, "card_id" to cardId)),
+        SavedStateHandle(mapOf("imageUri" to IMAGE_URI, "cardId" to cardId)),
         cardRepository,
         scanResultRepository,
     )

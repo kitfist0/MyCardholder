@@ -3,11 +3,13 @@ package my.cardholder.ui.category.delete
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.data.CategoryRepository
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.DeleteCategoryRoute
+import my.cardholder.ui.navigation.requireArgument
 
 @HiltViewModel
 class DeleteCategoryViewModel @Inject constructor(
@@ -15,7 +17,7 @@ class DeleteCategoryViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
 ) : BaseViewModel() {
 
-    private val categoryId = DeleteCategoryDialogArgs.fromSavedStateHandle(savedStateHandle).categoryId
+    private val categoryId = savedStateHandle.requireArgument(DeleteCategoryRoute::categoryId)
 
     private val _state = MutableStateFlow(
         DeleteCategoryState(categoryName = "")

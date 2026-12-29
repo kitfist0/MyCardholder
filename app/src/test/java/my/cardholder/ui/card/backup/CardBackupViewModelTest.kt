@@ -228,7 +228,7 @@ class CardBackupViewModelTest {
 
     private fun createViewModel(showOnlyImportButtons: Boolean) = CardBackupViewModel(
         backupRepository,
-        SavedStateHandle(mapOf("show_only_import_buttons" to showOnlyImportButtons)),
+        SavedStateHandle(mapOf("showOnlyImportButtons" to showOnlyImportButtons)),
         settingsRepository,
     )
 

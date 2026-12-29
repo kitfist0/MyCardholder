@@ -88,7 +88,7 @@ class CardZoomViewModelTest {
     }
 
     private fun createViewModel() = CardZoomViewModel(
-        SavedStateHandle(mapOf("card_id" to CARD_ID)),
+        SavedStateHandle(mapOf("cardId" to CARD_ID)),
         cardRepository,
     )
 }

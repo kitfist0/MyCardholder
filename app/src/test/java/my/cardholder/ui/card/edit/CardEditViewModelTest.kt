@@ -300,7 +300,7 @@ class CardEditViewModelTest {
     }
 
     private fun createViewModel() = CardEditViewModel(
-        SavedStateHandle(mapOf("card_id" to CARD_ID)),
+        SavedStateHandle(mapOf("cardId" to CARD_ID)),
         cardRepository,
         categoryRepository,
         mockk<ImageUrlValidator>(relaxed = true),

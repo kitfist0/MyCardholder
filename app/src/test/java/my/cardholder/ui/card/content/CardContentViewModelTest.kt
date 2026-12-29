@@ -127,7 +127,7 @@ class CardContentViewModelTest {
     }
 
     private fun createViewModel() = CardContentViewModel(
-        SavedStateHandle(mapOf("card_id" to CARD_ID)),
+        SavedStateHandle(mapOf("cardId" to CARD_ID)),
         cardRepository,
     )
 }

@@ -241,7 +241,7 @@ class CardDisplayViewModelTest {
 
     @Test
     fun `card added manually opens its editing`() = runTest {
-        createViewModel(SavedStateHandle(mapOf("card_id" to CARD_ID, "open_card_edit" to true))).baseEvents.test {
+        createViewModel(SavedStateHandle(mapOf("cardId" to CARD_ID, "openCardEdit" to true))).baseEvents.test {
             assertEquals(
                 BaseEvent.Navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(CARD_ID)),
                 awaitItem(),
@@ -251,7 +251,7 @@ class CardDisplayViewModelTest {
 
     @Test
     fun `card editing is not opened again when the screen is recreated`() = runTest {
-        val savedStateHandle = SavedStateHandle(mapOf("card_id" to CARD_ID, "open_card_edit" to true))
+        val savedStateHandle = SavedStateHandle(mapOf("cardId" to CARD_ID, "openCardEdit" to true))
         createViewModel(savedStateHandle).baseEvents.test { awaitItem() }
 
         createViewModel(savedStateHandle).baseEvents.test { expectNoEvents() }
@@ -263,7 +263,7 @@ class CardDisplayViewModelTest {
     }
 
     private fun createViewModel(
-        savedStateHandle: SavedStateHandle = SavedStateHandle(mapOf("card_id" to CARD_ID)),
+        savedStateHandle: SavedStateHandle = SavedStateHandle(mapOf("cardId" to CARD_ID)),
     ) = CardDisplayViewModel(
         savedStateHandle,
         cardRepository,

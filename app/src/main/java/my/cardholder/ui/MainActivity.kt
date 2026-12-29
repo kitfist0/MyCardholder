@@ -67,9 +67,9 @@ class MainActivity : BillingActivity() {
             bottomNavView = mainBottomNavView
             mainBottomNavView.setupWithNavController(navController)
             navController.addOnDestinationChangedListener { _, destination, arguments ->
-                // Scan screens opened from card editing (with a card_id) are not top-level screens.
+                // Scan screens opened from card editing (with a cardId) are not top-level screens.
                 val isScanningForExistingCard =
-                    (arguments?.getLong("card_id", Card.NEW_CARD_ID) ?: Card.NEW_CARD_ID) != Card.NEW_CARD_ID
+                    (arguments?.getLong("cardId", Card.NEW_CARD_ID) ?: Card.NEW_CARD_ID) != Card.NEW_CARD_ID
                 mainBottomNavView.isVisible =
                     destinationIdsWithBottomNav.contains(destination.id) && !isScanningForExistingCard
             }
@@ -125,7 +125,7 @@ class MainActivity : BillingActivity() {
         }
         val cardId = intent.getLongExtra(CardShortcutManager.EXTRA_CARD_ID, NO_CARD_ID)
         if (cardId == NO_CARD_ID) return
-        navController?.navigate(R.id.card_display_fragment, bundleOf("card_id" to cardId))
+        navController?.navigate(R.id.card_display_fragment, bundleOf("cardId" to cardId))
     }
 
     private fun setAppTheme(theme: AppTheme) {

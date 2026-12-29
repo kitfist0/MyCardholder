@@ -81,7 +81,7 @@ class DeleteCardViewModelTest {
     }
 
     private fun createViewModel(cardId: Long) = DeleteCardViewModel(
-        SavedStateHandle(mapOf("card_id" to cardId)),
+        SavedStateHandle(mapOf("cardId" to cardId)),
         cardRepository,
     )
 }

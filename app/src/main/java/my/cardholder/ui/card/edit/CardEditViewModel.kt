@@ -3,6 +3,8 @@ package my.cardholder.ui.card.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,11 +22,11 @@ import my.cardholder.data.model.Category
 import my.cardholder.data.model.LogoSuggestion
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardEditRoute
+import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.ImageUrlValidator
 import my.cardholder.util.NetworkChecker
 import my.cardholder.util.Text
-import javax.inject.Inject
-import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class CardEditViewModel @Inject constructor(
@@ -40,7 +42,7 @@ class CardEditViewModel @Inject constructor(
         const val LOGO_VALIDATION_DELAY = 2000L
     }
 
-    private val cardId = CardEditFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.requireArgument(CardEditRoute::cardId)
 
     /**
      * Typed text is the state of its field. Saving it echoes back from the database later,

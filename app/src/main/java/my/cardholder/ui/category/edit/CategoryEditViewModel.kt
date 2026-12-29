@@ -3,14 +3,16 @@ package my.cardholder.ui.category.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.data.CategoryRepository
 import my.cardholder.data.model.Category
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CategoryEditRoute
+import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
-import javax.inject.Inject
 
 @HiltViewModel
 class CategoryEditViewModel @Inject constructor(
@@ -18,7 +20,7 @@ class CategoryEditViewModel @Inject constructor(
     private val categoryRepository: CategoryRepository,
 ) : BaseViewModel() {
 
-    private val categoryId = CategoryEditFragmentArgs.fromSavedStateHandle(savedStateHandle).categoryId
+    private val categoryId = savedStateHandle.requireArgument(CategoryEditRoute::categoryId)
 
     private var enteredCategoryName: String? = null
 

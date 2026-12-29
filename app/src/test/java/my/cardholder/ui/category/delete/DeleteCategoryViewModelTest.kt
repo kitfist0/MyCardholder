@@ -65,7 +65,7 @@ class DeleteCategoryViewModelTest {
     }
 
     private fun createViewModel(categoryId: Long) = DeleteCategoryViewModel(
-        SavedStateHandle(mapOf("category_id" to categoryId)),
+        SavedStateHandle(mapOf("categoryId" to categoryId)),
         categoryRepository,
     )
 }

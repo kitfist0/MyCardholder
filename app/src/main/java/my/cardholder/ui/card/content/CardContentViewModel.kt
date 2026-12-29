@@ -3,6 +3,7 @@ package my.cardholder.ui.card.content
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -10,8 +11,9 @@ import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.data.CardRepository
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardContentRoute
+import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
-import javax.inject.Inject
 
 @HiltViewModel
 class CardContentViewModel @Inject constructor(
@@ -19,7 +21,7 @@ class CardContentViewModel @Inject constructor(
     private val cardRepository: CardRepository,
 ) : BaseViewModel() {
 
-    private val cardId = CardContentFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.requireArgument(CardContentRoute::cardId)
 
     /** Null until the content is loaded, so leaving the screen before that keeps the content */
     private var contentText: String? = null

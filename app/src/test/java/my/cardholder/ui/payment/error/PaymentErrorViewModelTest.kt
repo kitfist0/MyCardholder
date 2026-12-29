@@ -23,7 +23,7 @@ class PaymentErrorViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
-        viewModel = PaymentErrorViewModel(SavedStateHandle(mapOf("error_text" to "Card declined")))
+        viewModel = PaymentErrorViewModel(SavedStateHandle(mapOf("errorText" to "Card declined")))
     }
 
     @After

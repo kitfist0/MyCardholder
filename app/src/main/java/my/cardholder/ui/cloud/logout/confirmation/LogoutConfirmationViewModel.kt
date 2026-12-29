@@ -3,6 +3,7 @@ package my.cardholder.ui.cloud.logout.confirmation
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.cloud.CloudSignInAssistant
@@ -11,8 +12,9 @@ import my.cardholder.data.model.CloudProvider
 import my.cardholder.di.Google
 import my.cardholder.di.Yandex
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.LogoutConfirmationRoute
+import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
-import javax.inject.Inject
 
 @HiltViewModel
 class LogoutConfirmationViewModel @Inject constructor(
@@ -24,7 +26,7 @@ class LogoutConfirmationViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(
         LogoutConfirmationState(
-            accountName = LogoutConfirmationDialogArgs.fromSavedStateHandle(savedStateHandle).accountName
+            accountName = savedStateHandle.requireArgument(LogoutConfirmationRoute::accountName)
         )
     )
     val state = _state.asStateFlow()

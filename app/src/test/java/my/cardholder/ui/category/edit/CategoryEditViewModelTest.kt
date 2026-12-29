@@ -159,7 +159,7 @@ class CategoryEditViewModelTest {
     }
 
     private fun createViewModel(categoryId: Long) = CategoryEditViewModel(
-        SavedStateHandle(mapOf("category_id" to categoryId)),
+        SavedStateHandle(mapOf("categoryId" to categoryId)),
         categoryRepository,
     )
 }

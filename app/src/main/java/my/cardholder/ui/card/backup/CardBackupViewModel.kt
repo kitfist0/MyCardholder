@@ -3,6 +3,9 @@ package my.cardholder.ui.card.backup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.io.InputStream
+import java.io.OutputStream
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.launchIn
@@ -17,10 +20,9 @@ import my.cardholder.data.model.BackupOperationType
 import my.cardholder.data.model.BackupResult
 import my.cardholder.ui.base.BaseViewModel
 import my.cardholder.ui.card.backup.CardBackupState.Companion.currentlyInProgress
+import my.cardholder.ui.navigation.CardBackupRoute
+import my.cardholder.ui.navigation.argument
 import my.cardholder.util.Text
-import java.io.InputStream
-import java.io.OutputStream
-import javax.inject.Inject
 
 @HiltViewModel
 class CardBackupViewModel @Inject constructor(
@@ -29,7 +31,7 @@ class CardBackupViewModel @Inject constructor(
     settingsRepository: SettingsRepository,
 ) : BaseViewModel() {
 
-    private val showOnlyImportButtons = CardBackupDialogArgs.fromSavedStateHandle(savedStateHandle).showOnlyImportButtons
+    private val showOnlyImportButtons = savedStateHandle.argument(CardBackupRoute::showOnlyImportButtons, false)
 
     private val defaultState = CardBackupState(
         titleRes = if (showOnlyImportButtons) {

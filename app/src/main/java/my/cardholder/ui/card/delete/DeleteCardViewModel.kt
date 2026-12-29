@@ -3,11 +3,13 @@ package my.cardholder.ui.card.delete
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.DeleteCardRoute
+import my.cardholder.ui.navigation.requireArgument
 
 @HiltViewModel
 class DeleteCardViewModel @Inject constructor(
@@ -15,7 +17,7 @@ class DeleteCardViewModel @Inject constructor(
     private val cardRepository: CardRepository,
 ) : BaseViewModel() {
 
-    private val cardId = DeleteCardDialogArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.requireArgument(DeleteCardRoute::cardId)
 
     private val _state = MutableStateFlow(
         DeleteCardState(cardName = "")

@@ -142,7 +142,7 @@ class CardCommentViewModelTest {
     }
 
     private fun createViewModel() = CardCommentViewModel(
-        SavedStateHandle(mapOf("card_id" to CARD_ID)),
+        SavedStateHandle(mapOf("cardId" to CARD_ID)),
         cardRepository,
     )
 }

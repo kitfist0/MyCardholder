@@ -230,7 +230,7 @@ class CardScanViewModelTest {
     }
 
     private fun createViewModel(cardId: Long = Card.NEW_CARD_ID) = CardScanViewModel(
-        SavedStateHandle(mapOf("card_id" to cardId)),
+        SavedStateHandle(mapOf("cardId" to cardId)),
         cameraPermissionHelper,
         cardRepository,
         scanResultRepository,

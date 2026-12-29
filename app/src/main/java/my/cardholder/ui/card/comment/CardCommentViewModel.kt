@@ -3,13 +3,15 @@ package my.cardholder.ui.card.comment
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.CardCommentRoute
+import my.cardholder.ui.navigation.requireArgument
 
 @HiltViewModel
 class CardCommentViewModel @Inject constructor(
@@ -17,7 +19,7 @@ class CardCommentViewModel @Inject constructor(
     private val cardRepository: CardRepository,
 ) : BaseViewModel() {
 
-    private val cardId = CardCommentFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.requireArgument(CardCommentRoute::cardId)
 
     /** Null until the comment is loaded, so leaving the screen before that keeps the comment */
     private var commentText: String? = null

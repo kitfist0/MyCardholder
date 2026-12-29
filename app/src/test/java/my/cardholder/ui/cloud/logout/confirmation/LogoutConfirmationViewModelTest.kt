@@ -108,7 +108,7 @@ class LogoutConfirmationViewModelTest {
             googleCloudSignInAssistant,
             yandexCloudSignInAssistant,
             settingsRepository,
-            SavedStateHandle(mapOf("account_name" to ACCOUNT_NAME)),
+            SavedStateHandle(mapOf("accountName" to ACCOUNT_NAME)),
         )
     }
 }

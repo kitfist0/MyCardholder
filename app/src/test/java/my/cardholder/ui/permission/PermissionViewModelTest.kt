@@ -214,7 +214,7 @@ class PermissionViewModelTest {
     }
 
     private fun createViewModel(cardId: Long = Card.NEW_CARD_ID) = PermissionViewModel(
-        savedStateHandle = SavedStateHandle(mapOf("card_id" to cardId)),
+        savedStateHandle = SavedStateHandle(mapOf("cardId" to cardId)),
         cameraPermissionHelper = cameraPermissionHelper,
         cardRepository = cardRepository,
         scanResultRepository = scanResultRepository,

@@ -3,6 +3,7 @@ package my.cardholder.ui.card.display
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -15,8 +16,10 @@ import my.cardholder.data.SettingsRepository
 import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.shortcut.CardShortcutManager
 import my.cardholder.ui.base.BaseViewModel
+import my.cardholder.ui.navigation.CardDisplayRoute
+import my.cardholder.ui.navigation.argument
+import my.cardholder.ui.navigation.requireArgument
 import my.cardholder.util.Text
-import javax.inject.Inject
 
 @HiltViewModel
 class CardDisplayViewModel @Inject constructor(
@@ -31,8 +34,7 @@ class CardDisplayViewModel @Inject constructor(
         const val CARD_EDIT_OPENED_KEY = "card_edit_opened"
     }
 
-    private val args = CardDisplayFragmentArgs.fromSavedStateHandle(savedStateHandle)
-    private val cardId = args.cardId
+    private val cardId = savedStateHandle.requireArgument(CardDisplayRoute::cardId)
 
     private val _state = MutableStateFlow<CardDisplayState>(CardDisplayState.Loading)
     val state = _state.asStateFlow()
@@ -40,7 +42,7 @@ class CardDisplayViewModel @Inject constructor(
     init {
         // Only once: the saved flag keeps it from opening again on the way back from editing
         // after the app process is recreated
-        if (args.openCardEdit && savedStateHandle.get<Boolean>(CARD_EDIT_OPENED_KEY) != true) {
+        if (savedStateHandle.argument(CardDisplayRoute::openCardEdit, false) && savedStateHandle.get<Boolean>(CARD_EDIT_OPENED_KEY) != true) {
             savedStateHandle[CARD_EDIT_OPENED_KEY] = true
             navigate(CardDisplayFragmentDirections.fromCardDisplayToCardEdit(cardId))
         }

@@ -3,6 +3,7 @@ package my.cardholder.ui.card.zoom
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -10,7 +11,8 @@ import kotlinx.coroutines.launch
 import my.cardholder.data.CardRepository
 import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.ui.base.BaseViewModel
-import javax.inject.Inject
+import my.cardholder.ui.navigation.CardZoomRoute
+import my.cardholder.ui.navigation.requireArgument
 
 @HiltViewModel
 class CardZoomViewModel @Inject constructor(
@@ -18,7 +20,7 @@ class CardZoomViewModel @Inject constructor(
     private val cardRepository: CardRepository,
 ) : BaseViewModel() {
 
-    private val cardId = CardZoomFragmentArgs.fromSavedStateHandle(savedStateHandle).cardId
+    private val cardId = savedStateHandle.requireArgument(CardZoomRoute::cardId)
 
     private val _state = MutableStateFlow<CardZoomState>(CardZoomState.Loading)
     val state = _state.asStateFlow()

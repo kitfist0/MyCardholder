@@ -19,6 +19,7 @@
 
 - ViewModels expose StateFlow<UiState>, never mutable state directly
 - All screen ViewModels inherit from BaseViewModel
+- ViewModels read screen arguments with `requireArgument`/`argument` by route property, not `toRoute`, which needs android.os.Bundle in unit tests
 - All fragments inherit from BaseComposeFragment or BaseComposeDialogFragment (until fragments are removed)
 - Screen composables take UiState and event lambdas and keep no state of their own; only the screen's entry point touches the ViewModel
 - Collect state with collectAsStateWithLifecycle
