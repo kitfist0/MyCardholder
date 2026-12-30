@@ -23,12 +23,28 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.launch
 import java.util.concurrent.Executors
 
-/** The camera use cases of the scan screen, provided by Hilt to its fragment */
+/** The camera use cases of the scan screen */
 class ScanCamera(
     val preview: Preview,
     val imageAnalysis: ImageAnalysis,
     val selector: CameraSelector,
 )
+
+/** The back camera, its preview and the analysis of its latest image, kept over recompositions */
+@Composable
+fun rememberScanCamera(): ScanCamera {
+    return remember {
+        ScanCamera(
+            preview = Preview.Builder().build(),
+            imageAnalysis = ImageAnalysis.Builder()
+                .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                .build(),
+            selector = CameraSelector.Builder()
+                .requireLensFacing(CameraSelector.LENS_FACING_BACK)
+                .build(),
+        )
+    }
+}
 
 /**
  * The camera preview, whose images go to [onImage] while the screen is resumed. The camera is

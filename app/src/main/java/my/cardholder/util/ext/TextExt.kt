@@ -1,5 +1,6 @@
 package my.cardholder.util.ext
 
+import android.content.res.Resources
 import android.util.Patterns
 import androidx.annotation.StringRes
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +18,16 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import my.cardholder.util.Text
 
-/** Compose counterpart of [textToString] */
+/** The string of [text], outside of composition, e.g. for a toast */
+fun Resources.getString(text: Text): String {
+    return when (text) {
+        is Text.Resource -> getString(text.resId)
+        is Text.ResourceAndParams -> getString(text.resId, *text.params.toTypedArray())
+        is Text.Simple -> text.text
+    }
+}
+
+/** Compose counterpart of [getString] */
 @Composable
 fun Text.asString(): String {
     return when (this) {

@@ -52,7 +52,7 @@ import my.cardholder.theme.CardholderTheme
 fun CardScanScreen(
     viewModel: CardScanViewModel,
     snackbarHostState: SnackbarHostState,
-    camera: ScanCamera,
+    camera: ScanCamera = rememberScanCamera(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

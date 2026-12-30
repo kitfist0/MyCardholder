@@ -27,6 +27,7 @@ import my.cardholder.ui.card.backup.CardBackupState.Companion.currentlyInProgres
 import my.cardholder.ui.common.BottomSheetButton
 import my.cardholder.ui.common.BottomSheetColumn
 import my.cardholder.ui.common.BottomSheetTitle
+import my.cardholder.ui.navigation.BottomSheetDismissRequestEffect
 
 private const val EXPORTED_FILE_NAME = BuildConfig.APP_NAME + "Backup.csv"
 private const val MIME_TYPE = "*/*"
@@ -34,6 +35,7 @@ private const val MIME_TYPE = "*/*"
 @Composable
 fun CardBackupSheet(viewModel: CardBackupViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    BottomSheetDismissRequestEffect(onDismissRequest = viewModel::onDialogDismiss)
     val contentResolver = LocalContext.current.contentResolver
     val backupFileExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(MIME_TYPE)

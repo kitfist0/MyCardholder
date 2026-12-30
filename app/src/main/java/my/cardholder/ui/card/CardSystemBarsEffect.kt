@@ -7,8 +7,10 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import my.cardholder.util.ContentColor
 
 /**
- * Compose counterpart of [CardSystemBarsAppearance]: makes the system bar icons readable on [cardColor]
- * lying under them while the screen is resumed, and restores them on pause.
+ * Makes the system bar icons readable on [cardColor] lying under them while the screen is resumed:
+ * dark icons on a light card and light ones on a dark card, in either app theme. Restores them on
+ * pause: a screen being left pauses before the next one resumes, so the next screen's icons are never
+ * overwritten.
  *
  * @param cardColor the card color, or null while it is unknown, which leaves the system bars as they are
  */

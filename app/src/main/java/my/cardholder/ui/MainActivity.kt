@@ -2,30 +2,26 @@ package my.cardholder.ui
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
-import androidx.core.view.isVisible
-import androidx.navigation.NavController
-import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavGraph.Companion.findStartDestination
-import com.google.android.material.bottomnavigation.BottomNavigationView
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
 import dagger.hilt.android.AndroidEntryPoint
-import my.cardholder.R
-import my.cardholder.databinding.ActivityMainBinding
+import kotlinx.coroutines.channels.Channel
 import my.cardholder.billing.BillingActivity
 import my.cardholder.data.model.AppTheme
-import my.cardholder.data.model.Card
 import my.cardholder.shortcut.CardShortcutManager
+import my.cardholder.theme.CardholderTheme
 import my.cardholder.theme.DynamicColorsManager
+import my.cardholder.ui.navigation.BottomSheetNavigator
 import my.cardholder.ui.navigation.CardDisplayRoute
-import my.cardholder.ui.navigation.CardListRoute
-import my.cardholder.ui.navigation.CardScanRoute
-import my.cardholder.ui.navigation.PermissionRoute
-import my.cardholder.ui.navigation.SettingsRoute
-import my.cardholder.ui.navigation.createAppNavGraph
 import my.cardholder.util.ext.collectWhenStarted
 import javax.inject.Inject
 
@@ -33,17 +29,8 @@ import javax.inject.Inject
 class MainActivity : BillingActivity() {
 
     private companion object {
-        const val FADE_IN_ANIM_DELAY_MS = 1500L
-        const val FADE_IN_ANIM_DURATION_MS = 1000L
         const val NO_CARD_ID = -1L
     }
-
-    /** The top-level screens of the bottom navigation items */
-    private val bottomNavRoutes = mapOf(
-        R.id.main_bottom_nav_scan to CardScanRoute(),
-        R.id.main_bottom_nav_cards to CardListRoute,
-        R.id.main_bottom_nav_settings to SettingsRoute,
-    )
 
     @Inject
     lateinit var cardShortcutManager: CardShortcutManager
@@ -53,9 +40,8 @@ class MainActivity : BillingActivity() {
 
     private val viewModel: MainViewModel by viewModels()
 
-    private var navController: NavController? = null
-
-    private var bottomNavView: BottomNavigationView? = null
+    /** The intents of shortcuts, handled once the navigation is set up */
+    private val shortcutIntents = Channel<Intent>(Channel.UNLIMITED)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -64,34 +50,27 @@ class MainActivity : BillingActivity() {
         // The splash screen sets the app theme, which replaces dynamic colors applied before
         dynamicColorsManager.applyToActivity(this)
 
-        val binding = ActivityMainBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-
-        with(binding) {
-            val navController = mainNavHost.getFragment<NavHostFragment>().navController
+        setContent {
+            val dynamicColor by dynamicColorsManager.isEnabled.collectAsStateWithLifecycle()
+            val bottomSheetNavigator = remember { BottomSheetNavigator() }
             // Restores the back stack on recreation
-            navController.graph = navController.createAppNavGraph()
-            this@MainActivity.navController = navController
-            bottomNavView = mainBottomNavView
-            mainBottomNavView.setOnItemSelectedListener { item ->
-                bottomNavRoutes[item.itemId]?.let { route -> navController.navigateToTopLevel(route) }
-                true
+            val navController = rememberNavController(bottomSheetNavigator)
+            LaunchedEffect(navController) {
+                for (intent in shortcutIntents) {
+                    navController.handleShortcutIntent(intent)
+                }
             }
-            navController.addOnDestinationChangedListener { _, destination, arguments ->
-                val itemId = bottomNavRoutes.entries
-                    .firstOrNull { (_, route) -> destination.hasRoute(route::class) }
-                    ?.key
-                itemId?.let { mainBottomNavView.menu.findItem(it).isChecked = true }
-                // Scan screens opened from card editing (with a cardId) are not top-level screens.
-                val isScanningForExistingCard =
-                    (arguments?.getLong("cardId", Card.NEW_CARD_ID) ?: Card.NEW_CARD_ID) != Card.NEW_CARD_ID
-                val isTopLevel = itemId != null || destination.hasRoute(PermissionRoute::class)
-                mainBottomNavView.isVisible = isTopLevel && !isScanningForExistingCard
+            CardholderTheme(dynamicColor = dynamicColor) {
+                MainScreen(
+                    navController = navController,
+                    bottomSheetNavigator = bottomSheetNavigator,
+                    syncLog = viewModel.backupDownloadLog,
+                )
             }
         }
         // On recreation (e.g. rotation) the launch intent is still set, but the nav state is already restored.
         if (savedInstanceState == null) {
-            handleShortcutIntent(intent)
+            shortcutIntents.trySend(intent)
         }
         cardShortcutManager.publishScanShortcut()
 
@@ -106,59 +85,23 @@ class MainActivity : BillingActivity() {
                 recreate()
             }
         }
-
-        collectWhenStarted(viewModel.backupDownloadLog) { logMessage ->
-            binding.mainBottomNavMessageText.apply {
-                if (logMessage.isNullOrEmpty()) {
-                    this.animate()
-                        .alpha(0f)
-                        .setStartDelay(FADE_IN_ANIM_DELAY_MS)
-                        .setDuration(FADE_IN_ANIM_DURATION_MS)
-                        .withEndAction {
-                            isVisible = false
-                            text = null
-                        }
-                } else {
-                    isVisible = true
-                    text = logMessage
-                }
-            }
-        }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleShortcutIntent(intent)
+        shortcutIntents.trySend(intent)
     }
 
-    private fun handleShortcutIntent(intent: Intent) {
+    private fun NavHostController.handleShortcutIntent(intent: Intent) {
         if (intent.action == CardShortcutManager.ACTION_SCAN_CARD) {
-            // Selecting the tab goes through the same path as a tap on it.
-            bottomNavView?.selectedItemId = R.id.main_bottom_nav_scan
+            // As a tap on the scan item of the bottom navigation
+            navigateToTopLevel(TopLevelDestination.SCAN.route)
             return
         }
         val cardId = intent.getLongExtra(CardShortcutManager.EXTRA_CARD_ID, NO_CARD_ID)
         if (cardId == NO_CARD_ID) return
-        navController?.navigate(CardDisplayRoute(cardId))
-    }
-
-    /**
-     * Opens a top-level screen as a tap on a bottom navigation item does: keeps the state of the
-     * screens opened from the previous item, and restores those of this one.
-     */
-    private fun NavController.navigateToTopLevel(route: Any) {
-        navigate(route) {
-            popUpTo(graph.findStartDestination().id) { saveState = true }
-            launchSingleTop = true
-            restoreState = true
-            anim {
-                enter = androidx.navigation.ui.R.animator.nav_default_enter_anim
-                exit = androidx.navigation.ui.R.animator.nav_default_exit_anim
-                popEnter = androidx.navigation.ui.R.animator.nav_default_pop_enter_anim
-                popExit = androidx.navigation.ui.R.animator.nav_default_pop_exit_anim
-            }
-        }
+        navigate(CardDisplayRoute(cardId))
     }
 
     private fun setAppTheme(theme: AppTheme) {
