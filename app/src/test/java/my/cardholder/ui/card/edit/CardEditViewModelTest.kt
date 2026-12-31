@@ -119,6 +119,16 @@ class CardEditViewModelTest {
     }
 
     @Test
+    fun `card color and colors to choose come with their codes`() = runTest {
+        cardFromDatabase.value = CardAndCategory(card.copy(color = "#EF5350"), null)
+        val viewModel = createViewModel()
+
+        val state = successState(viewModel)
+        assertEquals("#EF5350", state.cardColor.code)
+        assertEquals(Card.COLORS.toList(), state.cardColors.map { it.code })
+    }
+
+    @Test
     fun `saved name coming back late does not replace name typed since`() = runTest {
         val viewModel = createViewModel()
         viewModel.onCardNameChanged("C")
@@ -129,7 +139,7 @@ class CardEditViewModelTest {
 
         val state = successState(viewModel)
         assertEquals("Cof", state.cardName)
-        assertEquals("Other fields still come from the database", "#000000", state.cardColor)
+        assertEquals("Other fields still come from the database", "#000000", state.cardColor.code)
     }
 
     @Test

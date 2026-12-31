@@ -106,7 +106,7 @@ class CardEditViewModel @Inject constructor(
                     cardCategoryName = cardAndCategory.category?.name,
                     cardCategoryNames = categoryNames,
                     cardComment = card.comment.orEmpty(),
-                    cardColor = card.color,
+                    cardColor = CardColor(card.color),
                     cardLogo = shownCardLogo,
                     logoSuggestions = logoSuggestions(shownCardName, shownCardLogo),
                     barcodeFormatName = card.format.toString(),

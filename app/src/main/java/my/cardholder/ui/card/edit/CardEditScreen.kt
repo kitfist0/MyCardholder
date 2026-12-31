@@ -67,7 +67,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.toColorInt
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.launch
 import my.cardholder.R
@@ -109,7 +108,7 @@ fun CardEditScreen(
     }
 
     // The card color lies under the status bar at the top of the screen
-    CardSystemBarsEffect(cardColor = loadedState?.cardColor?.let(::parseColor))
+    CardSystemBarsEffect(cardColor = loadedState?.cardColor?.value)
 
     CardEditContent(
         state = state,
@@ -218,7 +217,7 @@ private fun BarcodeArea(state: CardEditState.Success?, cardId: Long) {
             .fillMaxWidth()
             .aspectRatio(3f / 2f)
             .shared(SharedElement.CARD, cardId)
-            .then(if (state != null) Modifier.background(Color(parseColor(state.cardColor))) else Modifier)
+            .then(if (state != null) Modifier.background(Color(state.cardColor.value)) else Modifier)
             .padding(top = topInset)
             .padding(32.dp),
     ) {
@@ -310,12 +309,12 @@ private fun CardFields(
             modifier = fieldModifier.shared(SharedElement.CARD_COMMENT, cardId),
         )
         DropdownField(
-            value = state?.cardColor.orEmpty(),
+            value = state?.cardColor?.code.orEmpty(),
             label = stringResource(R.string.card_edit_color_hint),
             enabled = isLoaded,
             items = state?.cardColors.orEmpty(),
-            itemText = { it },
-            onSelect = onColorSelect,
+            itemText = { it.code },
+            onSelect = { onColorSelect(it.code) },
             modifier = fieldModifier,
             leadingIcon = state?.let { loaded -> @Composable { ColorSquare(loaded.cardColor, RoundedCornerShape(4.dp)) } },
             itemIcon = { ColorSquare(it, RoundedCornerShape(50)) },
@@ -408,11 +407,11 @@ private fun LogoIcon(logoUrl: String) {
 }
 
 @Composable
-private fun ColorSquare(color: String, shape: RoundedCornerShape) {
+private fun ColorSquare(color: CardColor, shape: RoundedCornerShape) {
     Box(
         modifier = Modifier
             .size(24.dp)
-            .background(Color(parseColor(color)), shape),
+            .background(Color(color.value), shape),
     )
 }
 
@@ -511,11 +510,6 @@ private fun rememberSyncedTextFieldState(value: String): TextFieldState {
     return textState
 }
 
-/** The color of the card, or none for a malformed one, as [my.cardholder.data.model.Card.getColorInt] does */
-private fun parseColor(color: String): Int {
-    return runCatching { color.toColorInt() }.getOrDefault(0)
-}
-
 @Preview(name = "Light")
 @Composable
 private fun CardEditContentLightPreview() {
@@ -540,7 +534,7 @@ private fun CardEditPreviewContent(name: String = "Coffee shop") {
             cardCategoryName = null,
             cardCategoryNames = listOf("Shops"),
             cardComment = "Ask for a free refill",
-            cardColor = "#66BB6A",
+            cardColor = CardColor("#66BB6A", 0xFF66BB6A.toInt()),
             cardLogo = "",
             logoSuggestions = listOf(LogoSuggestion("Coffee house", "example.com")),
             barcodeFormatName = "EAN_13",

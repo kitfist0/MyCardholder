@@ -92,6 +92,11 @@ data class Card(
         )
 
         fun Card.getColorInt(): Int {
+            return getColorInt(color)
+        }
+
+        /** The value of the [color] code of a card, or none for a malformed one */
+        fun getColorInt(color: String): Int {
             return runCatching { color.toColorInt() }
                 .getOrDefault(0)
         }
