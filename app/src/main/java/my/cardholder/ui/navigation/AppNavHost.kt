@@ -6,7 +6,6 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -101,24 +100,12 @@ private fun AppNavHostContent(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = CardListRoute,
-        enterTransition = {
-            when {
-                isTabSwitch() -> fadeIn(tabSwitchAnimationSpec)
-                isCardOpenedFromList() -> fadeIn(cardFadeAnimationSpec)
-                else -> EnterTransition.None
-            }
-        },
+        // A screen opened fades in over the one under it while their shared elements move,
+        // and fades out when closed, while they move back
+        enterTransition = { fadeIn(if (isTabSwitch()) tabSwitchAnimationSpec else screenFadeAnimationSpec) },
         exitTransition = { if (isTabSwitch()) fadeOut(tabSwitchAnimationSpec) else ExitTransition.None },
         popEnterTransition = { if (isTabRootClosed()) fadeIn(tabSwitchAnimationSpec) else EnterTransition.None },
-        // The closed screen lies over the one under it while its shared elements move back, so it is
-        // hidden at once, as a fragment popped was
-        popExitTransition = {
-            when {
-                isTabRootClosed() -> fadeOut(tabSwitchAnimationSpec)
-                isCardClosedToList() -> fadeOut(cardFadeAnimationSpec)
-                else -> fadeOut(snap())
-            }
-        },
+        popExitTransition = { fadeOut(if (isTabRootClosed()) tabSwitchAnimationSpec else screenFadeAnimationSpec) },
     ) {
         // Cards
         screen<CardListRoute, CardListViewModel>(navController) { viewModel, snackbarHostState ->
@@ -229,8 +216,8 @@ private val tabSwitchAnimationSpec = tween<Float>(durationMillis = 150, easing =
 
 private const val TAB_SWITCH_KEY = "tab_switch"
 
-/** The fade of the card screen over the card list, while the logo and the name of the card move */
-private val cardFadeAnimationSpec = tween<Float>(SHARED_ELEMENT_DURATION_MS, easing = FastOutSlowInEasing)
+/** The fade of a screen over the one under it, as long as their shared elements move */
+private val screenFadeAnimationSpec = tween<Float>(SHARED_ELEMENT_DURATION_MS, easing = FastOutSlowInEasing)
 
 /** Marks the current entry as opened by a switch of bottom navigation items, which fades */
 fun NavHostController.markTabSwitch() {
@@ -244,14 +231,6 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boo
 /** Back from the top-level screen of a bottom navigation item, which fades as its opening did */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabRootClosed(): Boolean {
     return TopLevelDestination.entries.any { initialState.destination.hasRoute(it.route::class) }
-}
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isCardOpenedFromList(): Boolean {
-    return initialState.destination.hasRoute<CardListRoute>() && targetState.destination.hasRoute<CardDisplayRoute>()
-}
-
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.isCardClosedToList(): Boolean {
-    return initialState.destination.hasRoute<CardDisplayRoute>() && targetState.destination.hasRoute<CardListRoute>()
 }
 
 /** A bottom sheet of route [R], whose view model [VM] gets its arguments and whose events are handled */
