@@ -24,10 +24,13 @@ import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.CardSystemBarsEffect
 import my.cardholder.ui.common.BarcodeImage
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 import my.cardholder.util.ContentColor
 
+/** @param cardId the card of the screen, whose barcode moves from the card screen that opens it */
 @Composable
-fun CardZoomScreen(viewModel: CardZoomViewModel) {
+fun CardZoomScreen(viewModel: CardZoomViewModel, cardId: Long) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
     // The barcode is easier to scan from a bright screen
@@ -40,6 +43,7 @@ fun CardZoomScreen(viewModel: CardZoomViewModel) {
 
     CardZoomContent(
         state = state,
+        cardId = cardId,
         onCloseClick = viewModel::onCloseButtonClicked,
     )
 }
@@ -48,12 +52,15 @@ fun CardZoomScreen(viewModel: CardZoomViewModel) {
 @Composable
 private fun CardZoomContent(
     state: CardZoomState,
+    cardId: Long,
     onCloseClick: () -> Unit,
 ) {
     val loadedState = state as? CardZoomState.Success
     Box(
         modifier = Modifier
             .fillMaxSize()
+            // The card color spreads from the barcode area of the card screen over the whole screen
+            .shared(SharedElement.CARD, cardId)
             .then(if (loadedState != null) Modifier.background(Color(loadedState.cardColor)) else Modifier),
     ) {
         if (loadedState != null) {
@@ -61,7 +68,8 @@ private fun CardZoomContent(
                 barcodeFile = loadedState.barcodeFile,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(32.dp),
+                    .padding(32.dp)
+                    .shared(SharedElement.CARD_BARCODE, cardId),
             )
         }
         TopAppBar(
@@ -103,6 +111,7 @@ private fun FullScreenBrightnessEffect() {
 private fun CardZoomContentLightCardPreview() {
     CardholderTheme(darkTheme = false) {
         CardZoomContent(
+            cardId = 0,
             state = CardZoomState.Success(barcodeFile = null, cardColor = 0xFFFFF59D.toInt()),
             onCloseClick = {},
         )
@@ -114,6 +123,7 @@ private fun CardZoomContentLightCardPreview() {
 private fun CardZoomContentDarkCardPreview() {
     CardholderTheme(darkTheme = true) {
         CardZoomContent(
+            cardId = 0,
             state = CardZoomState.Success(barcodeFile = null, cardColor = 0xFF1B5E20.toInt()),
             onCloseClick = {},
         )

@@ -12,7 +12,8 @@
 
 - Screens and dialogs are written in Compose only, no XML layouts
 - Every screen or sheet has a route in `ui/navigation/Routes.kt` and a destination in `AppNavHost`; bottom sheets are `bottomSheet` destinations, shown by `BottomSheetHost`
-- Screen transitions are not restored yet after the switch to Navigation Compose (in progress)
+- Screen changes are instant, except tab switches and the card screen over the card list (fades); screens share elements by `Modifier.shared` from `ui/navigation/SharedElements.kt`
+- A text field opened with a screen takes focus with `FocusWhenShownEffect`, so the keyboard does not stop the transition
 - Home screen widgets stay on RemoteViews
 
 ## Conventions

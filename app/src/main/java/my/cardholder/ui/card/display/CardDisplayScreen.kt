@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,16 +54,20 @@ import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.CardSystemBarsEffect
 import my.cardholder.ui.common.BarcodeImage
 import my.cardholder.ui.common.LogoImage
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 import my.cardholder.util.ContentColor
 import my.cardholder.util.ext.textWithWebLinks
 
 /** The height of the toolbar lying over the bottom of the barcode area */
 private val TOOLBAR_HEIGHT = 64.dp
 
+/** @param cardId the card of the screen, whose elements move from the screen that opens it */
 @Composable
 fun CardDisplayScreen(
     viewModel: CardDisplayViewModel,
     snackbarHostState: SnackbarHostState,
+    cardId: Long,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -72,6 +76,7 @@ fun CardDisplayScreen(
 
     CardDisplayContent(
         state = state,
+        cardId = cardId,
         snackbarHostState = snackbarHostState,
         onBarcodeClick = viewModel::onBarcodeImageClicked,
         onShareClick = viewModel::onShareButtonClicked,
@@ -86,6 +91,7 @@ fun CardDisplayScreen(
 @Composable
 private fun CardDisplayContent(
     state: CardDisplayState,
+    cardId: Long,
     snackbarHostState: SnackbarHostState,
     onBarcodeClick: () -> Unit,
     onShareClick: () -> Unit,
@@ -102,7 +108,9 @@ private fun CardDisplayContent(
             ExtendedFloatingActionButton(
                 onClick = onEditClick,
                 // 32dp from the bottom, as the Scaffold already keeps it 16dp away
-                modifier = Modifier.padding(bottom = 16.dp),
+                modifier = Modifier
+                    .padding(bottom = 16.dp)
+                    .shared(SharedElement.CARD_EDIT_BUTTON, cardId),
             ) {
                 Icon(painter = painterResource(R.drawable.ic_edit), contentDescription = null)
                 Spacer(Modifier.width(12.dp))
@@ -120,6 +128,7 @@ private fun CardDisplayContent(
         ) {
             BarcodeArea(
                 state = loadedState,
+                cardId = cardId,
                 onBarcodeClick = onBarcodeClick,
                 onShareClick = onShareClick,
                 onShortcutClick = onShortcutClick,
@@ -127,6 +136,7 @@ private fun CardDisplayContent(
             )
             CardDetails(
                 state = loadedState,
+                cardId = cardId,
                 onContentLongClick = onContentLongClick,
                 onCommentLongClick = onCommentLongClick,
             )
@@ -140,6 +150,7 @@ private fun CardDisplayContent(
 @Composable
 private fun BarcodeArea(
     state: CardDisplayState.Success?,
+    cardId: Long,
     onBarcodeClick: () -> Unit,
     onShareClick: () -> Unit,
     onShortcutClick: () -> Unit,
@@ -152,6 +163,7 @@ private fun BarcodeArea(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(5f / 4f)
+            .shared(SharedElement.CARD, cardId)
             .then(if (state != null) Modifier.background(Color(state.cardColor)) else Modifier)
             .clickable(enabled = state != null, onClick = onBarcodeClick),
     ) {
@@ -162,7 +174,8 @@ private fun BarcodeArea(
                 barcodeFile = state.barcodeFile,
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(start = 32.dp, top = topInset, end = 32.dp, bottom = TOOLBAR_HEIGHT),
+                    .padding(start = 32.dp, top = topInset, end = 32.dp, bottom = TOOLBAR_HEIGHT)
+                    .shared(SharedElement.CARD_BARCODE, cardId),
             )
             // The icons lie on the card color, which may be light or dark in either app theme
             val iconTint = Color(ContentColor.on(state.cardColor, ContentColor.ICON_CONTRAST))
@@ -202,6 +215,7 @@ private fun ToolbarButton(
 @Composable
 private fun CardDetails(
     state: CardDisplayState.Success?,
+    cardId: Long,
     onContentLongClick: () -> Unit,
     onCommentLongClick: () -> Unit,
 ) {
@@ -219,7 +233,9 @@ private fun CardDetails(
                     LogoImage(
                         logoUrl = state.cardLogo,
                         defaultDrawableRes = R.drawable.ic_broken_img,
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .shared(SharedElement.CARD_LOGO, cardId),
                     )
                 }
             }
@@ -234,6 +250,7 @@ private fun CardDetails(
             ) {
                 Text(
                     text = state?.cardName.orEmpty(),
+                    modifier = Modifier.shared(SharedElement.CARD_NAME, cardId),
                     style = MaterialTheme.typography.headlineMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -245,6 +262,7 @@ private fun CardDetails(
             text = textWithWebLinks(state?.cardContent.orEmpty()),
             modifier = Modifier
                 .padding(vertical = 8.dp)
+                .shared(SharedElement.CARD_CONTENT, cardId)
                 .fillMaxWidth()
                 .background(surfaceContainer, smallShape)
                 .combinedClickable(enabled = state != null, onClick = {}, onLongClick = onContentLongClick)
@@ -260,6 +278,7 @@ private fun CardDetails(
                 text = if (noCategory) stringResource(R.string.card_display_no_category) else state.cardCategory,
                 modifier = Modifier
                     .padding(vertical = 8.dp)
+                    .shared(SharedElement.CARD_CATEGORY, cardId)
                     .background(
                         color = if (noCategory) {
                             MaterialTheme.colorScheme.errorContainer
@@ -277,6 +296,7 @@ private fun CardDetails(
                     text = state.cardComment,
                     modifier = Modifier
                         .padding(vertical = 16.dp)
+                        .shared(SharedElement.CARD_COMMENT, cardId)
                         .fillMaxWidth()
                         .combinedClickable(onClick = {}, onLongClick = onCommentLongClick)
                         .padding(4.dp),
@@ -302,6 +322,7 @@ private fun CardDisplayContentDarkPreview() {
 @Composable
 private fun CardDisplayPreviewContent(category: String = "Shops") {
     CardDisplayContent(
+        cardId = 0,
         state = CardDisplayState.Success(
             barcodeFile = null,
             cardCategory = category,

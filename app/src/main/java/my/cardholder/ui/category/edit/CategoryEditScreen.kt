@@ -53,15 +53,19 @@ import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.common.FocusWhenShownEffect
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
 /** Time for the keyboard to hide, so a bottom sheet opened after it is laid out without the keyboard */
 private const val KEYBOARD_HIDE_DELAY_MS = 180L
 
 @OptIn(ExperimentalLayoutApi::class)
+/** @param categoryId the category of the screen, whose name moves from the category list that opens it */
 @Composable
 fun CategoryEditScreen(
     viewModel: CategoryEditViewModel,
     snackbarHostState: SnackbarHostState,
+    categoryId: Long,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -87,6 +91,7 @@ fun CategoryEditScreen(
 
     CategoryEditContent(
         state = state,
+        categoryId = categoryId,
         categoryNameState = categoryNameState,
         snackbarHostState = snackbarHostState,
         onDeleteButtonClick = {
@@ -107,6 +112,7 @@ fun CategoryEditScreen(
 @Composable
 private fun CategoryEditContent(
     state: CategoryEditState,
+    categoryId: Long,
     categoryNameState: TextFieldState,
     snackbarHostState: SnackbarHostState,
     onDeleteButtonClick: () -> Unit,
@@ -149,6 +155,7 @@ private fun CategoryEditContent(
                 state = categoryNameState,
                 modifier = Modifier
                     .padding(8.dp)
+                    .shared(SharedElement.CATEGORY_NAME, categoryId)
                     .fillMaxWidth()
                     .focusRequester(focusRequester),
                 enabled = loadedState != null,
@@ -193,6 +200,7 @@ private fun CategoryEditContentDarkPreview() {
 @Composable
 private fun CategoryEditPreviewContent() {
     CategoryEditContent(
+        categoryId = 0,
         state = CategoryEditState.Success(
             titleRes = R.string.category_edit_category_toolbar_title,
             isNewCategory = false,

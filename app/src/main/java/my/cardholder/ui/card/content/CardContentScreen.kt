@@ -19,11 +19,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.common.CardTextPage
+import my.cardholder.ui.navigation.SharedElement
 
+/** @param cardId the card of the screen, whose content moves from the screen that opens it */
 @Composable
 fun CardContentScreen(
     viewModel: CardContentViewModel,
     snackbarHostState: SnackbarHostState,
+    cardId: Long,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -47,6 +50,7 @@ fun CardContentScreen(
 
     CardContentContent(
         state = state,
+        cardId = cardId,
         contentState = contentState,
         snackbarHostState = snackbarHostState,
         onOkClick = viewModel::onOkFabClicked,
@@ -56,6 +60,7 @@ fun CardContentScreen(
 @Composable
 private fun CardContentContent(
     state: CardContentState,
+    cardId: Long,
     contentState: TextFieldState,
     snackbarHostState: SnackbarHostState,
     onOkClick: () -> Unit,
@@ -66,6 +71,8 @@ private fun CardContentContent(
         isLoaded = state is CardContentState.Success,
         snackbarHostState = snackbarHostState,
         onOkClick = onOkClick,
+        sharedElement = SharedElement.CARD_CONTENT,
+        cardId = cardId,
     )
 }
 
@@ -85,6 +92,7 @@ private fun CardContentContentDarkPreview() {
 private fun CardContentPreviewContent() {
     val content = "5901234123457"
     CardContentContent(
+        cardId = 0,
         state = CardContentState.Success(content),
         contentState = rememberTextFieldState(content),
         snackbarHostState = remember { SnackbarHostState() },

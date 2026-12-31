@@ -11,8 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,11 +76,15 @@ import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.CardSystemBarsEffect
 import my.cardholder.ui.common.BarcodeImage
 import my.cardholder.ui.common.rememberLogoBitmap
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
+/** @param cardId the card of the screen, whose elements move from the card screen that opens it */
 @Composable
 fun CardEditScreen(
     viewModel: CardEditViewModel,
     snackbarHostState: SnackbarHostState,
+    cardId: Long,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val loadedState = state as? CardEditState.Success
@@ -109,6 +113,7 @@ fun CardEditScreen(
 
     CardEditContent(
         state = state,
+        cardId = cardId,
         nameState = nameState,
         logoState = logoState,
         snackbarHostState = snackbarHostState,
@@ -132,6 +137,7 @@ fun CardEditScreen(
 @Composable
 private fun CardEditContent(
     state: CardEditState,
+    cardId: Long,
     nameState: TextFieldState,
     logoState: TextFieldState,
     snackbarHostState: SnackbarHostState,
@@ -168,9 +174,10 @@ private fun CardEditContent(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState()),
             ) {
-                BarcodeArea(loadedState)
+                BarcodeArea(loadedState, cardId)
                 CardFields(
                     state = loadedState,
+                    cardId = cardId,
                     nameState = nameState,
                     logoState = logoState,
                     onLogoSuggestionClick = onLogoSuggestionClick,
@@ -189,7 +196,8 @@ private fun CardEditContent(
                 onClick = onOkClick,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
-                    .padding(32.dp),
+                    .padding(32.dp)
+                    .shared(SharedElement.CARD_EDIT_BUTTON, cardId),
             ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_done),
@@ -201,7 +209,7 @@ private fun CardEditContent(
 }
 
 @Composable
-private fun BarcodeArea(state: CardEditState.Success?) {
+private fun BarcodeArea(state: CardEditState.Success?, cardId: Long) {
     val topInset = WindowInsets.systemBars.union(WindowInsets.displayCutout)
         .asPaddingValues()
         .calculateTopPadding()
@@ -209,12 +217,18 @@ private fun BarcodeArea(state: CardEditState.Success?) {
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(3f / 2f)
+            .shared(SharedElement.CARD, cardId)
             .then(if (state != null) Modifier.background(Color(parseColor(state.cardColor))) else Modifier)
             .padding(top = topInset)
             .padding(32.dp),
     ) {
         if (state != null) {
-            BarcodeImage(barcodeFile = state.barcodeFile, modifier = Modifier.fillMaxSize())
+            BarcodeImage(
+                barcodeFile = state.barcodeFile,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .shared(SharedElement.CARD_BARCODE, cardId),
+            )
         }
     }
 }
@@ -223,6 +237,7 @@ private fun BarcodeArea(state: CardEditState.Success?) {
 @Composable
 private fun CardFields(
     state: CardEditState.Success?,
+    cardId: Long,
     nameState: TextFieldState,
     logoState: TextFieldState,
     onLogoSuggestionClick: (LogoSuggestion) -> Unit,
@@ -244,7 +259,7 @@ private fun CardFields(
     ) {
         OutlinedTextField(
             state = nameState,
-            modifier = fieldModifier,
+            modifier = fieldModifier.shared(SharedElement.CARD_NAME, cardId),
             enabled = isLoaded,
             label = { Text(stringResource(R.string.card_edit_name_hint)) },
             isError = state?.cardNameIsEmpty == true,
@@ -266,7 +281,7 @@ private fun CardFields(
             label = stringResource(R.string.card_edit_content_hint),
             enabled = isLoaded,
             onClick = onContentClick,
-            modifier = fieldModifier,
+            modifier = fieldModifier.shared(SharedElement.CARD_CONTENT, cardId),
             trailingIcon = {
                 IconButton(onClick = onScanClick, enabled = isLoaded) {
                     Icon(
@@ -285,14 +300,14 @@ private fun CardFields(
             items = listOf<String?>(null) + state?.cardCategoryNames.orEmpty(),
             itemText = { it ?: noCategoryName },
             onSelect = onCategorySelect,
-            modifier = fieldModifier,
+            modifier = fieldModifier.shared(SharedElement.CARD_CATEGORY, cardId),
         )
         ClickableField(
             value = state?.cardComment.orEmpty(),
             label = stringResource(R.string.card_edit_comment_hint),
             enabled = isLoaded,
             onClick = onCommentClick,
-            modifier = fieldModifier,
+            modifier = fieldModifier.shared(SharedElement.CARD_COMMENT, cardId),
         )
         DropdownField(
             value = state?.cardColor.orEmpty(),
@@ -516,6 +531,7 @@ private fun CardEditContentDarkPreview() {
 @Composable
 private fun CardEditPreviewContent(name: String = "Coffee shop") {
     CardEditContent(
+        cardId = 0,
         state = CardEditState.Success(
             barcodeFile = null,
             cardName = name,

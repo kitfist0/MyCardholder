@@ -56,6 +56,7 @@ import my.cardholder.ui.navigation.CardListRoute
 import my.cardholder.ui.navigation.CardScanRoute
 import my.cardholder.ui.navigation.PermissionRoute
 import my.cardholder.ui.navigation.SettingsRoute
+import my.cardholder.ui.navigation.markTabSwitch
 
 /** The top-level screens, one for each item of the bottom navigation */
 enum class TopLevelDestination(
@@ -138,6 +139,7 @@ fun NavHostController.navigateToTopLevel(route: Any) {
         launchSingleTop = true
         restoreState = true
     }
+    markTabSwitch()
 }
 
 @Composable

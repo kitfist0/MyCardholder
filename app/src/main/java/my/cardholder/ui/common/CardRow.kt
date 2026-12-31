@@ -27,11 +27,14 @@ import my.cardholder.R
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.Card.Companion.getColorInt
 import my.cardholder.data.model.isSquare
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
 /**
  * A card in a list to choose from: a small card of its color with the kind of its barcode,
  * its name and, with [showContent], its number. With [isSelected], several cards can be chosen:
- * a check box at the end shows whether this one is, and a click toggles it.
+ * a check box at the end shows whether this one is, and a click toggles it. With [isShared], its
+ * small card, name and number move to the card screen it opens.
  */
 @Composable
 fun CardRow(
@@ -40,7 +43,11 @@ fun CardRow(
     modifier: Modifier = Modifier,
     showContent: Boolean = true,
     isSelected: Boolean? = null,
+    isShared: Boolean = false,
 ) {
+    // Shared with the card screen opened from the row, when it opens one
+    @Composable
+    fun Modifier.sharedIfOpened(element: SharedElement) = if (isShared) shared(element, card.id) else this
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -55,7 +62,9 @@ fun CardRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.size(width = 55.dp, height = 35.dp),
+            modifier = Modifier
+                .size(width = 55.dp, height = 35.dp)
+                .sharedIfOpened(SharedElement.CARD),
             shape = RoundedCornerShape(6.dp),
             color = Color(card.getColorInt()),
             shadowElevation = 1.dp,
@@ -79,6 +88,7 @@ fun CardRow(
         ) {
             Text(
                 text = card.name,
+                modifier = Modifier.sharedIfOpened(SharedElement.CARD_NAME),
                 style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -86,6 +96,7 @@ fun CardRow(
             if (showContent) {
                 Text(
                     text = card.content,
+                    modifier = Modifier.sharedIfOpened(SharedElement.CARD_CONTENT),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,

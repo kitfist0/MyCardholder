@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
 @Composable
 fun CategoryListScreen(
@@ -123,7 +125,9 @@ private fun CategoryItem(
     ) {
         Text(
             text = item.categoryName,
-            modifier = Modifier.weight(2f),
+            modifier = Modifier
+                .weight(2f)
+                .shared(SharedElement.CATEGORY_NAME, item.categoryId),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             style = MaterialTheme.typography.bodyLarge,

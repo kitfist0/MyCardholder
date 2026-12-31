@@ -61,6 +61,8 @@ import my.cardholder.data.model.isSquare
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.common.CardRow
 import my.cardholder.ui.common.FocusWhenShownEffect
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
 @Composable
 fun CardSearchScreen(
@@ -96,6 +98,8 @@ private fun CardSearchContent(
     onCardClick: (Long) -> Unit,
 ) {
     Scaffold(
+        // The search button of the card list opens out into the screen
+        modifier = Modifier.shared(SharedElement.CARD_SEARCH),
         snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         Column(
@@ -212,7 +216,7 @@ private fun SearchResults(cards: List<Card>, onCardClick: (Long) -> Unit) {
         contentPadding = PaddingValues(horizontal = 4.dp),
     ) {
         items(cards, key = { it.id }) { card ->
-            CardRow(card = card, onClick = { onCardClick(card.id) })
+            CardRow(card = card, onClick = { onCardClick(card.id) }, isShared = true)
         }
     }
 }

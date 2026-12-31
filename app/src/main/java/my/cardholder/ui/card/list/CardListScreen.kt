@@ -71,6 +71,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.ColorUtils
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToInt
 import my.cardholder.R
 import my.cardholder.data.model.Card
 import my.cardholder.data.model.Card.Companion.getColorInt
@@ -82,10 +83,11 @@ import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.list.CardStack.cardStackItem
 import my.cardholder.ui.card.list.CardStack.extendedUp
 import my.cardholder.ui.common.rememberLogoBitmap
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 import my.cardholder.util.ContentColor
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyGridState
-import kotlin.math.roundToInt
 
 // A real bank card (ISO/IEC 7810 ID-1, 85.60 × 53.98 mm)
 private const val REAL_ASPECT_RATIO = 85.60f / 53.98f
@@ -159,7 +161,10 @@ private fun CardListContent(
                     enter = scaleIn() + fadeIn(),
                     exit = scaleOut() + fadeOut(),
                 ) {
-                    FloatingActionButton(onClick = onSearchClick) {
+                    FloatingActionButton(
+                        onClick = onSearchClick,
+                        modifier = Modifier.shared(SharedElement.CARD_SEARCH),
+                    ) {
                         Icon(
                             painter = painterResource(R.drawable.ic_search),
                             contentDescription = stringResource(R.string.card_search_label),
@@ -325,9 +330,12 @@ private fun CardItem(
     ) {
         Column {
             Row {
+                // Only the logo and the name move to the card screen, the rest of it just appears
                 CardLogo(
                     card = card,
-                    modifier = Modifier.size(if (isCompact) 56.dp else 100.dp),
+                    modifier = Modifier
+                        .size(if (isCompact) 56.dp else 100.dp)
+                        .shared(SharedElement.CARD_LOGO, card.id),
                 )
                 if (isCategoryAtTop) {
                     Text(
@@ -345,7 +353,9 @@ private fun CardItem(
             }
             Text(
                 text = card.name,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .shared(SharedElement.CARD_NAME, card.id),
                 color = textColor,
                 overflow = TextOverflow.Ellipsis,
                 maxLines = 1,

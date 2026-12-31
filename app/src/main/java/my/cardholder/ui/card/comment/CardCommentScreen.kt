@@ -20,11 +20,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.card.common.CardTextPage
+import my.cardholder.ui.navigation.SharedElement
 
+/** @param cardId the card of the screen, whose comment moves from the screen that opens it */
 @Composable
 fun CardCommentScreen(
     viewModel: CardCommentViewModel,
     snackbarHostState: SnackbarHostState,
+    cardId: Long,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -48,6 +51,7 @@ fun CardCommentScreen(
 
     CardCommentContent(
         state = state,
+        cardId = cardId,
         commentState = commentState,
         snackbarHostState = snackbarHostState,
         onOkClick = viewModel::onOkFabClicked,
@@ -57,6 +61,7 @@ fun CardCommentScreen(
 @Composable
 private fun CardCommentContent(
     state: CardCommentState,
+    cardId: Long,
     commentState: TextFieldState,
     snackbarHostState: SnackbarHostState,
     onOkClick: () -> Unit,
@@ -67,6 +72,8 @@ private fun CardCommentContent(
         isLoaded = state is CardCommentState.Success,
         snackbarHostState = snackbarHostState,
         onOkClick = onOkClick,
+        sharedElement = SharedElement.CARD_COMMENT,
+        cardId = cardId,
         capitalization = KeyboardCapitalization.Sentences,
     )
 }
@@ -87,6 +94,7 @@ private fun CardCommentContentDarkPreview() {
 private fun CardCommentPreviewContent() {
     val comment = "Discount on Fridays.\nAsk for the bonus points at the counter."
     CardCommentContent(
+        cardId = 0,
         state = CardCommentState.Success(comment),
         commentState = rememberTextFieldState(comment),
         snackbarHostState = remember { SnackbarHostState() },

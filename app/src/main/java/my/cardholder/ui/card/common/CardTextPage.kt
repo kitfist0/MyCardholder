@@ -37,12 +37,16 @@ import androidx.compose.ui.unit.dp
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.common.FocusWhenShownEffect
+import my.cardholder.ui.navigation.SharedElement
+import my.cardholder.ui.navigation.shared
 
 /**
  * A page for editing one text of a card, such as its content or comment: the text fills the screen,
  * and the OK button saves it.
  *
  * @param isLoaded whether the text is loaded; the keyboard opens once it is
+ * @param sharedElement the element of the text on the screens that open the page, which moves
+ * into the page, shared by the card of [cardId]
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,6 +57,8 @@ fun CardTextPage(
     snackbarHostState: SnackbarHostState,
     onOkClick: () -> Unit,
     capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    sharedElement: SharedElement? = null,
+    cardId: Long = 0,
 ) {
     Scaffold(
         topBar = {
@@ -79,6 +85,7 @@ fun CardTextPage(
                 state = textState,
                 modifier = Modifier
                     .fillMaxSize()
+                    .then(if (sharedElement != null) Modifier.shared(sharedElement, cardId) else Modifier)
                     .focusRequester(focusRequester),
                 enabled = isLoaded,
                 keyboardOptions = KeyboardOptions(capitalization = capitalization),
