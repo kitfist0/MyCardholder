@@ -1,21 +1,21 @@
 package my.cardholder.ui.category.edit
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.exclude
-import androidx.compose.foundation.layout.ime
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -52,6 +52,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import my.cardholder.R
 import my.cardholder.theme.CardholderTheme
+import my.cardholder.ui.common.FocusWhenShownEffect
 
 /** Time for the keyboard to hide, so a bottom sheet opened after it is laid out without the keyboard */
 private const val KEYBOARD_HIDE_DELAY_MS = 180L
@@ -173,11 +174,7 @@ private fun CategoryEditContent(
             }
         }
         // The keyboard opens right away, as the name is what this screen is for
-        LaunchedEffect(loadedState != null) {
-            if (loadedState != null) {
-                focusRequester.requestFocus()
-            }
-        }
+        FocusWhenShownEffect(focusRequester, enabled = loadedState != null)
     }
 }
 

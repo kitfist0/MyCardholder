@@ -60,6 +60,7 @@ import my.cardholder.data.model.SupportedFormat
 import my.cardholder.data.model.isSquare
 import my.cardholder.theme.CardholderTheme
 import my.cardholder.ui.common.CardRow
+import my.cardholder.ui.common.FocusWhenShownEffect
 
 @Composable
 fun CardSearchScreen(
@@ -131,7 +132,7 @@ private fun CardSearchContent(
 private fun SearchField(state: CardSearchState, textState: TextFieldState) {
     val focusRequester = remember { FocusRequester() }
     // The keyboard opens right away, as searching is what the screen is for
-    LaunchedEffect(Unit) { focusRequester.requestFocus() }
+    FocusWhenShownEffect(focusRequester)
     TextField(
         state = textState,
         modifier = Modifier
