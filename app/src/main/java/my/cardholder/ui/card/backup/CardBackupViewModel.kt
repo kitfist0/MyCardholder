@@ -3,8 +3,6 @@ package my.cardholder.ui.card.backup
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.io.InputStream
-import java.io.OutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,9 +78,10 @@ class CardBackupViewModel @Inject constructor(
         _state.update { it.copy(launchBackupFileExport = false) }
     }
 
-    fun onBackupFileExportResult(outputStream: OutputStream?) {
-        outputStream ?: return
-        backupRepository.exportToBackupFile(outputStream)
+    /** [fileUri] is null when no file was chosen */
+    fun onBackupFileExportResult(fileUri: String?) {
+        fileUri ?: return
+        backupRepository.exportToBackupFile(fileUri)
             .onStart {
                 _state.update { it.copy(titleRes = R.string.card_backup_dialog_export_progress_title) }
             }
@@ -102,9 +101,10 @@ class CardBackupViewModel @Inject constructor(
         _state.update { it.copy(launchBackupFileImport = false) }
     }
 
-    fun onBackupFileImportResult(inputStream: InputStream?) {
-        inputStream ?: return
-        backupRepository.importFromBackupFile(inputStream)
+    /** [fileUri] is null when no file was chosen */
+    fun onBackupFileImportResult(fileUri: String?) {
+        fileUri ?: return
+        backupRepository.importFromBackupFile(fileUri)
             .onStart {
                 _state.update { it.copy(titleRes = R.string.card_backup_dialog_import_progress_title) }
             }

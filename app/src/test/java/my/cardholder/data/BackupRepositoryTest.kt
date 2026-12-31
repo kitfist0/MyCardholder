@@ -10,18 +10,23 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import my.cardholder.data.model.*
+import my.cardholder.util.DocumentStreamOpener
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.FileNotFoundException
+
+private const val FILE_URI = "content://backups/cards.csv"
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BackupRepositoryTest {
 
     private val cardRepository = mockk<CardRepository>()
     private val categoryRepository = mockk<CategoryRepository>()
-    private val backupRepository = BackupRepository(cardRepository, categoryRepository)
+    private val documentStreamOpener = mockk<DocumentStreamOpener>()
+    private val backupRepository = BackupRepository(cardRepository, categoryRepository, documentStreamOpener)
 
     @Test
     fun `success export to backup file`() = runTest {
@@ -44,7 +49,7 @@ class BackupRepositoryTest {
         every { cardRepository.cardsAndCategories } returns flowOf(cardsAndCategories)
 
         val outputStream = ByteArrayOutputStream()
-        backupRepository.exportToBackupFile(outputStream).test {
+        backupRepository.exportToBackupStream(outputStream).test {
             // Since there is only one card, it should emit Success directly (current == total)
             val result = awaitItem()
             assertTrue(result is BackupResult.Success)
@@ -71,7 +76,7 @@ class BackupRepositoryTest {
         coEvery { categoryRepository.upsertCategoryIfCategoryNameIsNew(categoryName = any()) } returns 10L
         coEvery { cardRepository.insertNewCard(any(), any(), any(), any(), any(), any(), any(), any()) } returns 1L
 
-        backupRepository.importFromBackupFile(inputStream).test {
+        backupRepository.importFromBackupStream(inputStream).test {
             val result = awaitItem()
             assertTrue(result is BackupResult.Success)
             assertEquals(BackupOperationType.IMPORT, (result as BackupResult.Success).type)
@@ -129,7 +134,7 @@ class BackupRepositoryTest {
         coEvery { cardRepository.isCardWithSuchDataExists(any(), any(), any()) } returns false
         coEvery { cardRepository.insertNewCard(any(), any(), any(), any(), any(), any(), any(), any()) } returns 1L
 
-        backupRepository.importFromBackupFile(csvContent.byteInputStream()).test {
+        backupRepository.importFromBackupStream(csvContent.byteInputStream()).test {
             assertEquals(BackupResult.Success(BackupOperationType.IMPORT, numOfSkippedCards = 2), awaitItem())
             awaitComplete()
         }
@@ -148,7 +153,7 @@ class BackupRepositoryTest {
         coEvery { cardRepository.isCardWithSuchDataExists(any(), any(), any()) } returns false
         coEvery { cardRepository.insertNewCard(any(), any(), any(), any(), any(), any(), any(), any()) } returns 1L
 
-        backupRepository.importFromBackupFile(csvContent.byteInputStream()).test {
+        backupRepository.importFromBackupStream(csvContent.byteInputStream()).test {
             awaitItem()
             awaitItem()
             assertEquals(BackupResult.Success(BackupOperationType.IMPORT), awaitItem())
@@ -169,7 +174,7 @@ class BackupRepositoryTest {
         coEvery { cardRepository.isCardWithSuchDataExists(any(), any(), any()) } returns false
         coEvery { cardRepository.insertNewCard(any(), any(), any(), any(), any(), any(), any(), any()) } returns 1L
 
-        backupRepository.importFromBackupFile(csvContent.byteInputStream()).test {
+        backupRepository.importFromBackupStream(csvContent.byteInputStream()).test {
             assertEquals(BackupResult.Success(BackupOperationType.IMPORT), awaitItem())
             awaitComplete()
         }
@@ -193,12 +198,52 @@ class BackupRepositoryTest {
         every { cardRepository.cardsAndCategories } returns flowOf(emptyList())
         val outputStream = ByteArrayOutputStream()
 
-        backupRepository.exportToBackupFile(outputStream).test {
+        backupRepository.exportToBackupStream(outputStream).test {
             assertEquals(BackupResult.Error(BackupError.NO_CARDS_TO_EXPORT), awaitItem())
             awaitComplete()
         }
 
         assertEquals(0, outputStream.size())
+    }
+
+    @Test
+    fun `export to backup file writes the file of its uri`() = runTest {
+        every { cardRepository.cardsAndCategories } returns flowOf(listOf(CardAndCategory(card(), null)))
+        val outputStream = ByteArrayOutputStream()
+        every { documentStreamOpener.openOutputStream(FILE_URI) } returns outputStream
+
+        backupRepository.exportToBackupFile(FILE_URI).test {
+            assertTrue(awaitItem() is BackupResult.Success)
+            awaitComplete()
+        }
+
+        assertTrue(outputStream.toString().startsWith(BackupRepository.CSV_SCHEME_VERSION.toString()))
+    }
+
+    @Test
+    fun `import from backup file reads the file of its uri`() = runTest {
+        val csvContent = "${BackupRepository.CSV_SCHEME_VERSION}\n"
+        every { documentStreamOpener.openInputStream(FILE_URI) } returns csvContent.byteInputStream()
+
+        backupRepository.importFromBackupFile(FILE_URI).test {
+            assertEquals(BackupResult.Error(BackupError.NO_CARDS), awaitItem())
+            awaitComplete()
+        }
+    }
+
+    @Test
+    fun `file that can't be opened returns operation failed error`() = runTest {
+        every { documentStreamOpener.openInputStream(FILE_URI) } throws FileNotFoundException("Can't read the file")
+        every { documentStreamOpener.openOutputStream(FILE_URI) } throws SecurityException("No access")
+
+        backupRepository.importFromBackupFile(FILE_URI).test {
+            assertEquals(BackupResult.Error(BackupError.OPERATION_FAILED, "Can't read the file"), awaitItem())
+            awaitComplete()
+        }
+        backupRepository.exportToBackupFile(FILE_URI).test {
+            assertEquals(BackupResult.Error(BackupError.OPERATION_FAILED, "No access"), awaitItem())
+            awaitComplete()
+        }
     }
 
     @Test
@@ -220,7 +265,7 @@ class BackupRepositoryTest {
             override fun write(b: Int) = throw java.io.IOException("Disk is full")
         }
 
-        backupRepository.exportToBackupFile(brokenOutputStream).test {
+        backupRepository.exportToBackupStream(brokenOutputStream).test {
             val result = awaitItem() as BackupResult.Error
             assertEquals(BackupError.OPERATION_FAILED, result.error)
             assertTrue(!result.details.isNullOrBlank())
@@ -229,7 +274,7 @@ class BackupRepositoryTest {
     }
 
     private suspend fun assertImportError(csvContent: String, error: BackupError) {
-        backupRepository.importFromBackupFile(csvContent.byteInputStream()).test {
+        backupRepository.importFromBackupStream(csvContent.byteInputStream()).test {
             assertEquals(BackupResult.Error(error), awaitItem())
             awaitComplete()
         }
@@ -345,7 +390,7 @@ class BackupRepositoryTest {
         coEvery { cardRepository.isCardWithSuchDataExists(any(), any(), any()) } returns false
         coEvery { cardRepository.insertNewCard(any(), any(), any(), any(), any(), any(), any(), any()) } returns 1L
 
-        backupRepository.importFromBackupFile(inputStream).test {
+        backupRepository.importFromBackupStream(inputStream).test {
             assertTrue(awaitItem() is BackupResult.Success)
             awaitComplete()
         }

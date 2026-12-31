@@ -9,7 +9,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import my.cardholder.data.model.BackupError
 import my.cardholder.data.model.BackupOperationType
@@ -18,6 +20,7 @@ import my.cardholder.data.model.DeletedCard
 import my.cardholder.data.model.SupportedFormat
 import my.cardholder.data.model.SyncCard
 import my.cardholder.data.model.SyncSnapshot
+import my.cardholder.util.DocumentStreamOpener
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.io.OutputStream
@@ -28,6 +31,7 @@ import javax.inject.Singleton
 class BackupRepository @Inject constructor(
     private val cardRepository: CardRepository,
     private val categoryRepository: CategoryRepository,
+    private val documentStreamOpener: DocumentStreamOpener,
 ) {
 
     companion object {
@@ -58,7 +62,14 @@ class BackupRepository @Inject constructor(
             .map { cardsAndCategories -> cardsAndCategories.isNotEmpty() }
             .distinctUntilChanged()
 
-    fun exportToBackupFile(outputStream: OutputStream): Flow<BackupResult> = channelFlow {
+    /** Exports the cards to the file of [fileUri]; a file that can't be opened fails the export */
+    fun exportToBackupFile(fileUri: String): Flow<BackupResult> = flow {
+        emitAll(exportToBackupStream(documentStreamOpener.openOutputStream(fileUri)))
+    }.catch {
+        emit(it.toBackupError())
+    }
+
+    internal fun exportToBackupStream(outputStream: OutputStream): Flow<BackupResult> = channelFlow {
         val cardsAndCategories = cardRepository.cardsAndCategories.first().reversed()
         val numOfCards = cardsAndCategories.size
         // Otherwise the file would have no cards and no result would be sent
@@ -97,10 +108,17 @@ class BackupRepository @Inject constructor(
     }
 
     /**
-     * Imports cards that are not in the database yet. Damaged rows are skipped and counted,
-     * so a single bad row doesn't stop the import of the other cards.
+     * Imports cards of the file of [fileUri] that are not in the database yet. Damaged rows are skipped
+     * and counted, so a single bad row doesn't stop the import of the other cards. A file that can't be
+     * opened fails the import.
      */
-    fun importFromBackupFile(inputStream: InputStream): Flow<BackupResult> = channelFlow {
+    fun importFromBackupFile(fileUri: String): Flow<BackupResult> = flow {
+        emitAll(importFromBackupStream(documentStreamOpener.openInputStream(fileUri)))
+    }.catch {
+        emit(it.toBackupError())
+    }
+
+    internal fun importFromBackupStream(inputStream: InputStream): Flow<BackupResult> = channelFlow {
         val reader = csvReader {
             // Rows of older scheme versions have fewer columns, their missing values are empty
             insufficientFieldsRowBehaviour = InsufficientFieldsRowBehaviour.EMPTY_STRING

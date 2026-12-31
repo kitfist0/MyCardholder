@@ -14,7 +14,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -36,16 +35,15 @@ private const val MIME_TYPE = "*/*"
 fun CardBackupSheet(viewModel: CardBackupViewModel) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     BottomSheetDismissRequestEffect(onDismissRequest = viewModel::onDialogDismiss)
-    val contentResolver = LocalContext.current.contentResolver
     val backupFileExportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument(MIME_TYPE)
     ) { uri ->
-        viewModel.onBackupFileExportResult(uri?.let { contentResolver.openOutputStream(it) })
+        viewModel.onBackupFileExportResult(uri?.toString())
     }
     val backupFileImportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri ->
-        viewModel.onBackupFileImportResult(uri?.let { contentResolver.openInputStream(it) })
+        viewModel.onBackupFileImportResult(uri?.toString())
     }
 
     LaunchedEffect(state.launchBackupFileExport, state.launchBackupFileImport) {

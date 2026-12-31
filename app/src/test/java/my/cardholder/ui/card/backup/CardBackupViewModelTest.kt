@@ -5,7 +5,6 @@ import app.cash.turbine.test
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import java.io.ByteArrayInputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -35,7 +34,7 @@ class CardBackupViewModelTest {
 
     private val backupRepository = mockk<BackupRepository>()
     private val settingsRepository = mockk<SettingsRepository>()
-    private val inputStream = ByteArrayInputStream(ByteArray(0))
+    private val fileUri = "content://backups/cards.csv"
     private val hasCardsToExport = MutableStateFlow(true)
     private val cloudSyncEnabled = MutableStateFlow(false)
 
@@ -134,11 +133,11 @@ class CardBackupViewModelTest {
     fun `finished operation keeps buttons hidden by cards and settings`() = runTest {
         cloudSyncEnabled.value = true
         hasCardsToExport.value = false
-        every { backupRepository.importFromBackupFile(inputStream) } returns
+        every { backupRepository.importFromBackupFile(fileUri) } returns
                 flowOf(BackupResult.Error(BackupError.NOT_BACKUP_FILE))
         val viewModel = createViewModel(showOnlyImportButtons = false)
 
-        viewModel.onBackupFileImportResult(inputStream)
+        viewModel.onBackupFileImportResult(fileUri)
 
         assertFalse(viewModel.state.value.syncCardsButtonIsVisible)
         assertFalse(viewModel.state.value.exportCardsButtonIsVisible)
@@ -180,13 +179,24 @@ class CardBackupViewModelTest {
 
     @Test
     fun `import progress is shown with its title`() = runTest {
-        every { backupRepository.importFromBackupFile(inputStream) } returns flowOf(BackupResult.Progress(40))
+        every { backupRepository.importFromBackupFile(fileUri) } returns flowOf(BackupResult.Progress(40))
         val viewModel = createViewModel(showOnlyImportButtons = false)
 
-        viewModel.onBackupFileImportResult(inputStream)
+        viewModel.onBackupFileImportResult(fileUri)
 
         assertEquals(R.string.card_backup_dialog_import_progress_title, viewModel.state.value.titleRes)
         assertEquals(40, viewModel.state.value.progressPercentage)
+    }
+
+    @Test
+    fun `export progress of the chosen file is shown with its title`() = runTest {
+        every { backupRepository.exportToBackupFile(fileUri) } returns flowOf(BackupResult.Progress(60))
+        val viewModel = createViewModel(showOnlyImportButtons = false)
+
+        viewModel.onBackupFileExportResult(fileUri)
+
+        assertEquals(R.string.card_backup_dialog_export_progress_title, viewModel.state.value.titleRes)
+        assertEquals(60, viewModel.state.value.progressPercentage)
     }
 
     @Test
@@ -202,9 +212,9 @@ class CardBackupViewModelTest {
 
     @Test
     fun `closing dialog during operation shows it is canceled`() = runTest {
-        every { backupRepository.importFromBackupFile(inputStream) } returns flowOf(BackupResult.Progress(40))
+        every { backupRepository.importFromBackupFile(fileUri) } returns flowOf(BackupResult.Progress(40))
         val viewModel = createViewModel(showOnlyImportButtons = false)
-        viewModel.onBackupFileImportResult(inputStream)
+        viewModel.onBackupFileImportResult(fileUri)
 
         viewModel.baseEvents.test {
             viewModel.onDialogDismiss()
@@ -234,11 +244,11 @@ class CardBackupViewModelTest {
     )
 
     private suspend fun importEvents(result: BackupResult): List<BaseEvent> {
-        every { backupRepository.importFromBackupFile(inputStream) } returns flowOf(result)
+        every { backupRepository.importFromBackupFile(fileUri) } returns flowOf(result)
         val viewModel = createViewModel(showOnlyImportButtons = true)
         val events = mutableListOf<BaseEvent>()
         viewModel.baseEvents.test {
-            viewModel.onBackupFileImportResult(inputStream)
+            viewModel.onBackupFileImportResult(fileUri)
             events.add(awaitItem())
             if (result is BackupResult.Success) events.add(awaitItem())
             expectNoEvents()
