@@ -34,7 +34,7 @@ import my.cardholder.ui.navigation.shared
  * A card in a list to choose from: a small card of its color with the kind of its barcode,
  * its name and, with [showContent], its number. With [isSelected], several cards can be chosen:
  * a check box at the end shows whether this one is, and a click toggles it. With [isShared], its
- * small card, name and number move to the card screen it opens.
+ * name moves to the card screen it opens.
  */
 @Composable
 fun CardRow(
@@ -62,9 +62,7 @@ fun CardRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier
-                .size(width = 55.dp, height = 35.dp)
-                .sharedIfOpened(SharedElement.CARD),
+            modifier = Modifier.size(width = 55.dp, height = 35.dp),
             shape = RoundedCornerShape(6.dp),
             color = Color(card.getColorInt()),
             shadowElevation = 1.dp,
@@ -96,7 +94,6 @@ fun CardRow(
             if (showContent) {
                 Text(
                     text = card.content,
-                    modifier = Modifier.sharedIfOpened(SharedElement.CARD_CONTENT),
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
